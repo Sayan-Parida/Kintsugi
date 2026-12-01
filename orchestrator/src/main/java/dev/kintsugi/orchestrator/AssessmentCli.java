@@ -18,8 +18,10 @@ final class AssessmentCli {
     private static final String HELP = """
             Kintsugi | read-only JVM shield assurance
               inventory [--json]
+              watch --shield=NAME [--interval-ms=N] [--json]
               verify-host --profile=FILE [--json]
               assess --pid=N --shield=NAME --digest=SHA256 [--profile=FILE] [--closing-profile=FILE] [--fixture-pipes] [--json]
+            watch emits startup observations only; coverage stays UNKNOWN. Default interval 2000ms (250-3600000).
             --fixture-pipes authorizes the named test JVM only. Inherit its stdout on stdin and its stdin on FD 3.
             Exit 0 completed/verified, 1 verification failed or qualified COVERAGE_GAP/RESIDUAL_EFFECT,
             2 invalid configuration, 3 unknown or incomplete. Inventory success is not a coverage verdict.
@@ -38,9 +40,10 @@ final class AssessmentCli {
             String command = args[0];
             Set<String> allowed = switch (command) {
                 case "inventory" -> Set.of("json");
+                case "watch" -> Set.of("json", "shield", "interval-ms");
                 case "verify-host" -> Set.of("json", "profile");
                 case "assess" -> Set.of("json", "pid", "shield", "digest", "profile", "closing-profile", "fixture-pipes");
-                default -> throw configuration("command", "Choose inventory, verify-host or assess. Run --help for syntax.");
+                default -> throw configuration("command", "Choose inventory, watch, verify-host or assess. Run --help for syntax.");
             };
             var options = new HashMap<String,String>();
             for (int i = 1; i < args.length; i++) {
@@ -55,6 +58,20 @@ final class AssessmentCli {
                             : "Supply a nonempty value using --option=value.");
                 if (options.put(part[0], flag ? "true" : part[1]) != null)
                     throw configuration(part[0], "Supply each option only once.");
+            }
+            if (command.equals("watch")) {
+                String shield = options.get("shield");
+                if (shield == null || !shield.matches("[A-Za-z0-9][A-Za-z0-9._-]{0,254}"))
+                    throw configuration("shield", "Supply --shield=NAME: 1-255 letters, digits, dots, underscores or hyphens, starting with a letter or digit.");
+                long interval;
+                try { interval = Long.parseLong(options.getOrDefault("interval-ms", "2000")); }
+                catch (NumberFormatException invalid) {
+                    throw configuration("interval-ms", "Supply an integer polling interval from 250 to 3600000 milliseconds.");
+                }
+                if (interval < 250 || interval > 3600000)
+                    throw configuration("interval-ms", "Supply an integer polling interval from 250 to 3600000 milliseconds.");
+                if (!linux) throw new IOException();
+                return WatchCommand.run(proc, Path.of("/run/shirudo-java", shield + ".jar"), interval, json, JSON, out);
             }
             OperatorProfile profile = null;
             if (options.containsKey("profile")) {

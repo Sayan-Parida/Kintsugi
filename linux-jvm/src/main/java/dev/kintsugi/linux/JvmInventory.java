@@ -27,6 +27,12 @@ public final class JvmInventory {
     }
 
     public Snapshot scan(Duration budget) throws IOException {
+        return scan(budget, Integer.MAX_VALUE);
+    }
+
+    /** Stop collecting candidates at the caller's memory bound; truncation is explicit. */
+    public Snapshot scan(Duration budget, int maxCandidates) throws IOException {
+        if (maxCandidates < 1) throw new IllegalArgumentException("Candidate limit must be positive");
         long maxNanos = budget.toNanos();
         if (maxNanos <= 0) {
             throw new IllegalArgumentException("Scan budget must be positive");
@@ -55,6 +61,10 @@ public final class JvmInventory {
                     long ticks = startTicks(Files.readString(entry.resolve("stat")));
                     if (executable.equals(Files.readSymbolicLink(entry.resolve("exe")))
                             && ticks == startTicks(Files.readString(entry.resolve("stat")))) {
+                        if (candidates.size() == maxCandidates) {
+                            truncated = true;
+                            break;
+                        }
                         candidates.add(new Candidate(Long.parseLong(name), ticks));
                     } else {
                         unreadable++;

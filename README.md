@@ -154,6 +154,91 @@ Exit codes are command-specific: 0 for a completed/verified result, 1 for failed
 verification or a qualified `COVERAGE_GAP`/`RESIDUAL_EFFECT`, 2 for invalid input,
 and 3 for unknown/incomplete evidence. Successful inventory is not a coverage verdict.
 
+## Watch JVM startup evidence (v0.2 development)
+
+Build from source using Java 21 and the Maven Wrapper. This command is under
+development for v0.2; the existing v0.1.0-alpha release assets are unchanged.
+It reuses the inventory and startup inspector and needs no additional dependency,
+database, daemon, root access, or attachment to a JVM.
+
+```sh
+export JAVA_HOME=/absolute/path/to/jdk-21
+sh ./mvnw --batch-mode --no-transfer-progress verify
+jar=orchestrator/target/orchestrator-0.1.0-alpha.jar
+# Terminal events; expected startup agent is /run/shirudo-java/java-sql-inj.jar
+java -jar "$jar" watch --shield=java-sql-inj
+# One JSON object per line, polling after each 1-second pause
+java -jar "$jar" watch --shield=java-sql-inj --interval-ms=1000 --json
+# Ctrl-C stops monitoring; SIGTERM is also handled.
+```
+
+The default pause is 2000ms; integer values from 250 to 3600000ms are accepted.
+Processing time is additional to this pause. A shutdown hook interrupts sleeping
+polls and waits at most two seconds for the polling thread. Ordinary thread
+interruption returns 0; OS signal exits may retain their usual shell status
+(for example, 143 for SIGTERM). Output failures return 3. Procfs failures produce
+a deduplicated `WATCH_STATUS` event and are retried.
+
+The first scan reports already-visible JVMs (including the observer JVM).
+Later events report new discovery, confirmed absence, PID reuse (different
+start ticks), identity changes, startup changes, and lost visibility.
+A `JVM_DISCOVERED` or `STARTUP_CHANGED` event with
+`startup=OPTION_ABSENT` means the expected agent option was not observed.
+For example, JSON events carry:
+
+```json
+{"event":"JVM_DISCOVERED","startup":"OPTION_ABSENT","startupObservationOnly":true,"hostVerification":"UNKNOWN","behaviour":"INCONCLUSIVE","coverage":"UNKNOWN"}
+```
+
+This is an excerpt; actual events also contain schema/version, observation time,
+PID/start ticks, expected agent path and a fixed detail code. Reuse events carry
+the previous start ticks. Raw arguments, environment contents, exception text,
+and attestation profiles are never emitted. Identical state produces no repeated
+events; there is no periodic heartbeat or stored event history.
+
+`EXPECTED_OPTION` remains a startup clue: procfs can contain ambiguous launcher
+arguments or environment settings. It proves neither agent transformation nor
+behavioural protection. `watch` accepts no `--profile`, performs no TPM collection
+or behavioural probing, and never caches or reuses attestation evidence.
+**Every event has UNKNOWN coverage and INCONCLUSIVE behaviour**, including events
+with an expected agent option. Use a separate fresh, authorized `assess` workflow
+for stronger evidence.
+
+Tracking is capped at 1024 processes, discovery at 1024 candidates and a one-second
+scan budget, with existing per-file bounded startup reads. `SCAN_TRUNCATED`,
+`TRACKING_LIMIT` and `VISIBILITY_LIMITED` status details expose incomplete views.
+An incomplete scan alone never establishes termination; an absent proc entry
+is required. Unreadable identities are reported conservatively and
+retained only within the cap. Full process identity remains part of change
+detection; an executable/namespace/UID change within the same lifetime is not
+labelled PID reuse.
+
+This bounds retained application state, not JVM RSS or external log growth.
+Short-lived JVMs between polls can be missed; reuse is detected only while the
+previous PID remains tracked. Zombies may remain visible until reaped. Permissions
+and namespaces limit discovery, and this is not a fleet-wide or hostile-guest
+monitor. Polling does not make the earlier protected qualification continuous.
+The v0.2 development suite passes **82 tests**; the earlier qualification and
+v0.1 acceptance counts above remain historical.
+
+Local WSL2 measurements on 2026-12-01 (12 CPU threads, approximately 7.4 GiB RAM)
+used two 30-second samples after the first poll. CPU is process CPU time divided
+by elapsed time, as a percentage of one core; it includes background JVM work.
+RSS is the entire Java/Spring CLI process, not incremental polling allocations.
+
+| Pause | CPU time / one-core usage | Final RSS | Peak RSS |
+| --- | --- | --- | --- |
+| 2000ms | 0.21s / 0.70% | 142.9 MiB | 190.2 MiB |
+| 250ms | 0.77s / 2.56% | 163.8 MiB | 181.3 MiB |
+
+The default-interval sample included a controlled fixture starting and stopping;
+the fast sample observed the watcher itself. Both remained quiet without changes
+and retained UNKNOWN coverage. SIGTERM flushed WATCH_STOPPED in about 0.032s;
+terminal output and SIGINT also passed. These small local samples are not a
+large-fleet benchmark or a hard memory bound. PID reuse, identity/permission
+changes and truncation were tested with deterministic sources; no production
+PID reuse was forced and no protected Shirudo qualification was repeated.
+
 ## Remove
 
 Run the uninstaller for the installation's prefix:
