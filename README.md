@@ -45,6 +45,21 @@ not repeated for these installer and diagnostic changes.
 [Sanitized results and artifact digests](docs/validation/sql-shield-847f01c.json) ·
 [Procedure and limitations](LINUX-VALIDATION.md)
 
+## Java shield support (v0.2 development)
+
+| Shield | Implemented behavioural support | Qualification |
+| --- | --- | --- |
+| `java-sql-inj` | Existing fixed H2 controls and SQL guard discriminator; legacy protocol preserved | Historical protected run above at engine 847f01c |
+| `java-base64` | Fixed Base64 controls, exact guard-vs-JDK rejection, identity/nonce/digest binding; target JDK 24+ and AVX <= 2 safety gate | Actual unchanged-agent local tests passed on JDK 25; **not protected-lab qualified** |
+
+The validator is selected from operator intent, and the existing native
+signature/attestation and opening/closing checks remain mandatory. Unsupported
+shield names are rejected. Missing or conflicting evidence stays UNKNOWN;
+a fixture response or startup option cannot establish verified protection.
+The observer remains Java 21. See [contracts, safe fixture usage and local
+results](docs/JAVA-SHIELDS.md) before using the additional shield.
+The existing protected qualification supervisor remains SQL-specific.
+
 ## Architecture
 
 | Maven module | Responsibility |
@@ -218,7 +233,7 @@ Short-lived JVMs between polls can be missed; reuse is detected only while the
 previous PID remains tracked. Zombies may remain visible until reaped. Permissions
 and namespaces limit discovery, and this is not a fleet-wide or hostile-guest
 monitor. Polling does not make the earlier protected qualification continuous.
-The v0.2 development suite passes **89 tests**; the earlier qualification and
+The v0.2 development suite passes **97 tests**; the earlier qualification and
 v0.1 acceptance counts above remain historical.
 
 Earlier, pre-optimization WSL2 measurements on 2026-12-01 (12 CPU threads, approximately 7.4 GiB RAM)

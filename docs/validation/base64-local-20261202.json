@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "date": "2026-12-02",
+  "upstreamCommit": "39923c519f601c687a6c95aff40a3733172d5673",
+  "observerJavaFeature": 21,
+  "fixtureJavaFeature": 25,
+  "targetRuntime": "Ubuntu OpenJDK 25.0.5.1",
+  "fixture": "base64-tail-v1",
+  "architecture": "x86_64",
+  "effectiveSafety": "UseAVX <= 2",
+  "upstreamAgentSha256": "77989e69ba095f5adf07acd84e0cba82ac5899eabe314bc9364cbd5c216e9c90",
+  "agentSourceModified": false,
+  "signedUpatchBuilt": false,
+  "attestationCollected": false,
+  "protectedLabQualification": false,
+  "bindingDigest": "synthetic zero token only; not an enrolled payload measurement",
+  "cases": [
+    {
+      "case": "baseline",
+      "runtimeFeature": 25,
+      "effectiveSafety": "avx_le_2",
+      "checks": [
+        {
+          "discriminator": "jdk_rejection",
+          "behaviour": "baseline_observed",
+          "health": "ok",
+          "javaValidatorObservation": "BASELINE_OBSERVED"
+        },
+        {
+          "discriminator": "jdk_rejection",
+          "behaviour": "baseline_observed",
+          "health": "ok",
+          "javaValidatorObservation": "BASELINE_OBSERVED"
+        },
+        {
+          "discriminator": "jdk_rejection",
+          "behaviour": "baseline_observed",
+          "health": "ok",
+          "javaValidatorObservation": "BASELINE_OBSERVED"
+        }
+      ],
+      "passiveAssessment": {
+        "exit": 3,
+        "coverage": "UNKNOWN",
+        "hostVerification": "UNKNOWN",
+        "behaviour": "INCONCLUSIVE"
+      },
+      "scope": "local unprotected observer/fixture; zero digest is a synthetic binding token, not a trusted payload reference"
+    },
+    {
+      "case": "guarded",
+      "runtimeFeature": 25,
+      "effectiveSafety": "avx_le_2",
+      "checks": [
+        {
+          "discriminator": "guard_exception",
+          "behaviour": "guard_observed",
+          "health": "ok",
+          "javaValidatorObservation": "GUARD_OBSERVED"
+        },
+        {
+          "discriminator": "guard_exception",
+          "behaviour": "guard_observed",
+          "health": "ok",
+          "javaValidatorObservation": "GUARD_OBSERVED"
+        },
+        {
+          "discriminator": "guard_exception",
+          "behaviour": "guard_observed",
+          "health": "ok",
+          "javaValidatorObservation": "GUARD_OBSERVED"
+        }
+      ],
+      "passiveAssessment": {
+        "exit": 3,
+        "coverage": "UNKNOWN",
+        "hostVerification": "UNKNOWN",
+        "behaviour": "INCONCLUSIVE"
+      },
+      "scope": "local unprotected observer/fixture; zero digest is a synthetic binding token, not a trusted payload reference"
+    }
+  ],
+  "mavenVerification": {
+    "tests": 97,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "limits": [
+    "Local unprotected JVM transformations only",
+    "Standard Base64 decoder, one fixed 66-byte input, three challenges per process",
+    "AVX-512 path disabled; no exploit or hardware/hostile-guest assurance",
+    "Raw Java validator observations do not qualify host or process coverage"
+  ]
+}

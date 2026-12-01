@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.*;
 import dev.kintsugi.assurance.CoverageAssessment.*;
 import dev.kintsugi.linux.*;
+import dev.kintsugi.assurance.ShieldValidators;
 import java.io.*;
 import java.nio.file.*;
 import java.time.Duration;
@@ -24,6 +25,7 @@ final class AssessmentCli {
               watch --shield=NAME [--interval-ms=N] [--json]
               verify-host --profile=FILE [--json]
               assess --pid=N --shield=NAME --digest=SHA256 [--profile=FILE] [--closing-profile=FILE] [--fixture-pipes] [--json]
+            Supported Java shields: java-sql-inj, java-base64 (Base64 behavioural target: JDK 24+).
             watch emits startup observations only; coverage stays UNKNOWN. Default interval 2000ms (250-3600000).
             --fixture-pipes authorizes the named test JVM only. Inherit its stdout on stdin and its stdin on FD 3.
             Exit 0 completed/verified, 1 verification failed or qualified COVERAGE_GAP/RESIDUAL_EFFECT,
@@ -66,6 +68,7 @@ final class AssessmentCli {
                 String shield = options.get("shield");
                 if (shield == null || !shield.matches("[A-Za-z0-9][A-Za-z0-9._-]{0,254}"))
                     throw configuration("shield", "Supply --shield=NAME: 1-255 letters, digits, dots, underscores or hyphens, starting with a letter or digit.");
+                supportedShield(shield);
                 long interval;
                 try { interval = Long.parseLong(options.getOrDefault("interval-ms", "2000")); }
                 catch (NumberFormatException invalid) {
@@ -107,6 +110,7 @@ final class AssessmentCli {
                 catch (IllegalArgumentException invalid) {
                     throw configuration("shield/digest", "Use a shield name of 1-255 letters, digits, dots, underscores or hyphens starting with a letter or digit, and a 64-digit hexadecimal payload digest.");
                 }
+                supportedShield(shield.name());
                 exit = assess(pid, shield, profile, options.get("closing-profile"), options.containsKey("fixture-pipes"), report);
             } else if (command.equals("verify-host")) {
                 var receipt = receipt(profile, null, report);
@@ -149,6 +153,13 @@ final class AssessmentCli {
             });
         } catch (IOException failure) { return 3; }
         return exit;
+    }
+
+    private static void supportedShield(String name) {
+        try { ShieldValidators.requireSupported(name); }
+        catch (IllegalArgumentException unsupported) {
+            throw configuration("shield", "Supported shields are java-sql-inj and java-base64. Base64 behavioural fixtures require a JDK 24+ target and the documented safety lane.");
+        }
     }
 
     // Only fixed application text and recognized field names enter public errors.

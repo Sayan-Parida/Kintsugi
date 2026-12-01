@@ -88,3 +88,17 @@ Optionally test retirement while B stays alive.
 Predict and verify the resulting java-unload event, then challenge B again. Record any surviving guard effect. Start a replacement instance after retirement and confirm baseline controls. Type QUIT in each instance's terminal when finished. EOF also ends a fixture. Each accepted nonce may be used once per process, with a limit of 10,000 checks.
 
 Qualification requires actual protected-guest execution, stable independent process identities, fresh verified host evidence, healthy controls and repeatable expected results. Retain the transcripts and evidence with the run's provenance. Portable tests establish only the fixture's baseline behavior and process protocol.
+
+
+## Additional Base64 development fixture
+
+The shaded JAR keeps SqlShieldFixture as its default main class. Base64ShieldFixture
+is an explicit classpath entry for the new `base64-tail-v1` protocol.
+See [Java shield contracts](../docs/JAVA-SHIELDS.md) for launch commands,
+JDK 24+ requirements and the enforced AVX <= 2 safety lane.
+
+Base64 challenges bind the operator's intended shield name and payload digest
+alongside a fresh UUID. The echo is not a trust reference. Do not substitute this
+fixture into the SQL-only protected driver or treat local agent tests as native
+signature/TPM verification. Fresh approved host mapping and both attestations
+are still required through the existing private fixture pipes.

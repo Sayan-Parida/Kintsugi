@@ -31,7 +31,7 @@ class AssessmentCliTest {
         Files.writeString(dir.resolve("sys/kernel/random/boot_id"), "test-boot");
         assertEquals(0, run(true, "inventory", "--json"));
         assertEquals(0, json.readTree(bytes.toByteArray()).required("jvms").size());
-        assertEquals(3, run(true, "assess", "--pid=42", "--shield=sql", "--digest=" + "b".repeat(64), "--json"));
+        assertEquals(3, run(true, "assess", "--pid=42", "--shield=java-sql-inj", "--digest=" + "b".repeat(64), "--json"));
         var report = json.readTree(bytes.toByteArray());
         assertEquals("jvm_not_visible", report.required("reasons").get(0).asText());
         assertEquals("UNKNOWN", report.required("coverage").asText());
@@ -71,7 +71,7 @@ class AssessmentCliTest {
     @Test void rejectsUnsupportedProcfsAndUnconfiguredFixture() {
         assertEquals(3, run(false, "inventory", "--json"));
         assertTrue(bytes.toString().contains("unsupported_environment"));
-        assertEquals(2, run(false, "assess", "--fixture-pipes", "--pid=42", "--shield=sql",
+        assertEquals(2, run(false, "assess", "--fixture-pipes", "--pid=42", "--shield=java-sql-inj",
                 "--digest=" + "a".repeat(64)));
     }
 
@@ -85,14 +85,14 @@ class AssessmentCliTest {
         assertEquals(2, run(true, "assess", "--json"));
         assertEquals("pid", json.readTree(bytes.toByteArray()).path("field").asText());
         for (String pid : new String[]{"private-pid-value", "0", "-1"}) {
-            assertEquals(2, run(true, "assess", "--pid=" + pid, "--shield=sql",
+            assertEquals(2, run(true, "assess", "--pid=" + pid, "--shield=java-sql-inj",
                     "--digest=" + "a".repeat(64), "--json"));
             var error = json.readTree(bytes.toByteArray());
             assertEquals("pid", error.path("field").asText());
             assertTrue(error.path("guidance").asText().contains("positive decimal"));
             assertFalse(bytes.toString().contains("private-pid-value"));
         }
-        assertEquals(2, run(true, "assess", "--pid=42", "--shield=sql",
+        assertEquals(2, run(true, "assess", "--pid=42", "--shield=java-sql-inj",
                 "--digest=private-digest-value", "--json"));
         assertTrue(bytes.toString().contains("64-digit hexadecimal"));
         assertFalse(bytes.toString().contains("private-digest-value"));
@@ -153,5 +153,16 @@ class AssessmentCliTest {
         assertTrue(error.path("guidance").asText().contains("complete policy, nonce and window"));
         assertFalse(bytes.toString().contains("private-verifier-path"));
         assertFalse(bytes.toString().contains("private-nonce-value"));
+    }
+
+    @Test void rejectsUnsupportedShieldsWithoutEchoingTheirNames() throws Exception {
+        for (String command : new String[]{"watch", "assess"}) {
+            String[] args = command.equals("watch")
+                    ? new String[]{"watch", "--shield=private-unknown-shield", "--json"}
+                    : new String[]{"assess", "--pid=42", "--shield=private-unknown-shield", "--digest=" + "a".repeat(64), "--json"};
+            assertEquals(2, run(true, args));
+            assertEquals("shield", json.readTree(bytes.toByteArray()).path("field").asText());
+            assertFalse(bytes.toString().contains("private-unknown-shield"));
+        }
     }
 }

@@ -13,7 +13,7 @@ class FixtureAssessmentSessionTest {
     final Instant now = Instant.parse("2026-01-01T00:00:01Z");
     final Duration ttl = Duration.ofSeconds(10);
     final Identity pid = new Identity("boot", "pid:[1]", "mnt:[1]", 42, 100, "/java", 1, 2, "1000");
-    final Shield shield = new Shield("sql", "a".repeat(64));
+    final Shield shield = new Shield("java-sql-inj", "a".repeat(64));
     final Intent intent = new Intent(pid, shield);
     final Host host = new Host(shield, HostState.VERIFIED_PRESENT, now);
     final String identity = "label=test\tinstance=00000000-0000-4000-8000-000000000001\tpid=42"
@@ -76,7 +76,7 @@ class FixtureAssessmentSessionTest {
         assertThrows(IllegalArgumentException.class, () -> new FixtureAssessmentSession(true, intent,
                 new Host(shield, HostState.UNKNOWN, now), pid, "event=ready\t" + identity, now, ttl));
         assertThrows(IllegalArgumentException.class, () -> new FixtureAssessmentSession(true, intent,
-                new Host(new Shield("sql", "b".repeat(64)), HostState.VERIFIED_PRESENT, now), pid,
+                new Host(new Shield("java-sql-inj", "b".repeat(64)), HostState.VERIFIED_PRESENT, now), pid,
                 "event=ready\t" + identity, now, ttl));
     }
 }

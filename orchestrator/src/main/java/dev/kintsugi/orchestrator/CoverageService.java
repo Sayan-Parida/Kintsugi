@@ -2,6 +2,7 @@ package dev.kintsugi.orchestrator;
 
 import dev.kintsugi.assurance.CoverageAssessment;
 import dev.kintsugi.assurance.FixtureAssessmentSession;
+import dev.kintsugi.assurance.ShieldValidators;
 import dev.kintsugi.assurance.CoverageAssessment.*;
 import dev.kintsugi.linux.JvmInventory;
 import dev.kintsugi.linux.JvmStartupInspector;
@@ -23,6 +24,7 @@ public final class CoverageService {
     /** Caller owns the fixture channel and authorizes only this exact test process. */
     public FixtureAssessmentSession openFixtureSession(boolean authorized, Intent intent, Host approvedHost,
             String approvedChain, ShirudoCli.Evidence verification, String ready, Duration ttl) throws IOException {
+        ShieldValidators.requireSupported(intent.shield().name());
         Host host = verifiedHost(approvedHost, approvedChain, verification);
         if (host == null) throw new IllegalArgumentException("Missing verified host mapping");
         return new FixtureAssessmentSession(authorized, intent, host, inspector.identity(intent.process().pid()),
@@ -50,6 +52,7 @@ public final class CoverageService {
         if (!agent.equals(Path.of("/run/shirudo-java", intent.shield().name() + ".jar"))) {
             throw new IllegalArgumentException("Expected the intended shield's sealed agent path");
         }
+        ShieldValidators.requireSupported(intent.shield().name());
         Host host = verifiedHost(approvedHost, approvedChain, verification);
         Startup startup = inspector.inspect(inventory, candidate, agent);
         Identity current = null;

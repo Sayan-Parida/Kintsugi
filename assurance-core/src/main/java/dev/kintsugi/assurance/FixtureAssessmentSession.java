@@ -11,6 +11,7 @@ import java.util.UUID;
 /** One authorized challenge on an operator-owned fixture stdin/stdout channel. Not an attestation. */
 public final class FixtureAssessmentSession {
     private final Intent intent;
+    private final ShieldBehaviorValidator validator;
     private final Host host;
     private final Map<String, String> ready;
     private final UUID nonce = UUID.randomUUID();
@@ -27,6 +28,7 @@ public final class FixtureAssessmentSession {
                                     String readyLine, Instant now, Duration ttl) {
         this.intent = Objects.requireNonNull(intent);
         this.host = Objects.requireNonNull(host);
+        this.validator = ShieldValidators.requireSupported(intent.shield().name());
         this.issued = Objects.requireNonNull(now);
         this.ttl = Objects.requireNonNull(ttl);
         if (!authorized || ttl.isNegative() || ttl.isZero() || ttl.compareTo(Duration.ofMinutes(1)) > 0
@@ -34,14 +36,16 @@ public final class FixtureAssessmentSession {
                 || (host.state() != HostState.VERIFIED_PRESENT && host.state() != HostState.VERIFIED_RETIRED)
                 || !fresh(host.at(), now)) throw new IllegalArgumentException("Unqualified fixture authorization");
         ready = parse(readyLine);
-        if (!"ready".equals(ready.get("event")) || !identityMatches(ready)
+        if (!"ready".equals(ready.get("event")) || !validator.acceptsReady(ready)
+                || (ready.containsKey("digest") && !intent.shield().payloadDigest().equals(ready.get("digest")))
+                || !identityMatches(ready)
                 || !canonicalUuid(ready.get("instance")) || !ready.getOrDefault("label", "").matches("[A-Za-z0-9_-]{1,40}")
                 || !validStart(ready.get("started"), now)) {
             throw new IllegalArgumentException("Incomplete or mismatched fixture ready record");
         }
     }
 
-    public String command() { return "CHECK " + nonce; }
+    public String command() { return validator.command(nonce, intent.shield()); }
 
     /** Every response attempt consumes the challenge, including malformed responses and timeouts (null). */
     public synchronized Behavior accept(String line, Identity before, Identity after, Instant received) {
@@ -58,15 +62,9 @@ public final class FixtureAssessmentSession {
                 if (!Objects.equals(ready.get(key), response.get(key))) return unknown;
             }
             Instant at = Instant.parse(response.get("at"));
-            if (at.isBefore(issued) || at.isAfter(received)
-                    || !"scalar".equals(response.get("control")) || !"scalar".equals(response.get("after_control"))
-                    || !"ok".equals(response.get("health"))) return unknown;
-            Assessment.Behavior outcome;
-            if ("guard_exception".equals(response.get("discriminator")) && "guard_observed".equals(response.get("behavior"))) {
-                outcome = Assessment.Behavior.GUARD_OBSERVED;
-            } else if ("scalar".equals(response.get("discriminator")) && "baseline_observed".equals(response.get("behavior"))) {
-                outcome = Assessment.Behavior.BASELINE_OBSERVED;
-            } else return unknown;
+            if (at.isBefore(issued) || at.isAfter(received)) return unknown;
+            Assessment.Behavior outcome = validator.validate(ready, response, intent.shield());
+            if (outcome == null || outcome == Assessment.Behavior.INCONCLUSIVE) return unknown;
             return new Behavior(intent.process(), host.shield(), outcome, true, at);
         } catch (RuntimeException invalid) {
             return unknown;

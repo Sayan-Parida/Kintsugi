@@ -32,17 +32,17 @@ class WatchCommandTest {
     @Test void validatesPollingOptionsAndRejectsAttestationProfiles() throws Exception {
         for (String interval : new String[]{"0", "249", "3600001", "private-value"}) {
             var bytes = new ByteArrayOutputStream();
-            assertEquals(2, new AssessmentCli(proc, true).run(new String[]{"watch", "--shield=sql",
+            assertEquals(2, new AssessmentCli(proc, true).run(new String[]{"watch", "--shield=java-sql-inj",
                     "--interval-ms=" + interval, "--json"}, new PrintStream(bytes)));
             assertEquals("interval-ms", json.readTree(bytes.toByteArray()).path("field").asText());
             assertFalse(bytes.toString().contains("private-value"));
         }
         var bytes = new ByteArrayOutputStream();
-        assertEquals(2, new AssessmentCli(proc, true).run(new String[]{"watch", "--shield=sql",
+        assertEquals(2, new AssessmentCli(proc, true).run(new String[]{"watch", "--shield=java-sql-inj",
                 "--profile=private-expired-profile", "--json"}, new PrintStream(bytes)));
         assertFalse(bytes.toString().contains("private-expired-profile"));
         assertEquals(2, new AssessmentCli(proc, true).run(new String[]{"watch", "--json"}, new PrintStream(bytes)));
-        assertEquals(3, new AssessmentCli(proc, false).run(new String[]{"watch", "--shield=sql", "--json"}, new PrintStream(bytes)));
+        assertEquals(3, new AssessmentCli(proc, false).run(new String[]{"watch", "--shield=java-sql-inj", "--json"}, new PrintStream(bytes)));
     }
 
     @Test void interruptionStopsLongPollingSleepAndFlushesFinalEvent() throws Exception {

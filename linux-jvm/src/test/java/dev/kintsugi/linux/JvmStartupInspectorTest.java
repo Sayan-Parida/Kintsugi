@@ -30,6 +30,11 @@ class JvmStartupInspectorTest {
                 JvmStartupInspector.classify("java\0-javaagent:/other.jar", "", agent));
         assertEquals(Activation.UNKNOWN,
                 JvmStartupInspector.classify("java", "JAVA_TOOL_OPTIONS='-javaagent:" + agent + "'", agent));
+        String both = "java\0-javaagent:/run/shirudo-java/java-sql-inj.jar\0-javaagent:/run/shirudo-java/java-base64.jar";
+        for (String name : new String[]{"java-sql-inj", "java-base64"}) {
+            assertEquals(Activation.CONFLICTING_OPTIONS,
+                    JvmStartupInspector.classify(both, "", Path.of("/run/shirudo-java/" + name + ".jar")));
+        }
     }
 
     @Test void preservesAgentTokenBoundariesDuplicatesAndQuotedEnvironmentRules() {
