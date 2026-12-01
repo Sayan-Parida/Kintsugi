@@ -36,6 +36,12 @@ seconds. **Full Maven verification passed 62 tests**, with no failures, errors
 or skips. The framing fix accepts one exact upstream premain banner only for
 the independently inspected SQL startup agent; other protocol checks remain strict.
 
+After end-user acceptance fixes, local Maven verification passes **68 tests**,
+including six new configuration/help regressions. Distribution tests cover
+in-place and replaced launchers and missing/malformed/symlink integrity references.
+The protected qualification above remains the recorded `847f01c` run; it was
+not repeated for these installer and diagnostic changes.
+
 [Sanitized results and artifact digests](docs/validation/sql-shield-847f01c.json) ·
 [Procedure and limitations](LINUX-VALIDATION.md)
 
@@ -138,8 +144,14 @@ closing evidence must satisfy the same approved policy and TPM epoch; missing,
 expired, contradictory or unverifiable evidence cannot yield positive coverage.
 Keep profiles immutable during verification and privately retain raw evidence.
 
+Invalid configuration returns `error`, `field` and fixed `guidance` fields (or their
+text equivalents). Diagnostics identify corrections without echoing supplied
+paths, unknown options, policy values or parser exceptions. Missing and unreadable
+profiles are distinguished; malformed profiles require checking the documented
+schema. Evidence failures retain their existing fail-closed reason codes.
+
 Exit codes are command-specific: 0 for a completed/verified result, 1 for failed
-verification or a qualified coverage gap/residual effect, 2 for invalid input,
+verification or a qualified `COVERAGE_GAP`/`RESIDUAL_EFFECT`, 2 for invalid input,
 and 3 for unknown/incomplete evidence. Successful inventory is not a coverage verdict.
 
 ## Remove
@@ -153,8 +165,16 @@ sh /absolute/user-owned/prefix/lib/kintsugi/uninstall.sh --prefix /absolute/user
 ```
 
 Removal deletes only named installation files. Operator profiles, evidence and
-unrelated files are retained. A changed launcher or unrecognized installation is
-refused. Additional files inside the application directory are preserved and
+unrelated files are retained. The installer stores a separate, read-only SHA-256
+launcher reference. Removal
+checks both launcher paths against it, detecting in-place edits and replacements;
+a missing, malformed or symlink reference is refused before deleting files.
+Restore changed launchers from the checksum-verified bundle, and restore a damaged
+reference from a trusted installation record. Do not regenerate a reference from
+a modified launcher. The reference is an accidental-change check in the same
+user-owned installation, not protection against its owner or root rewriting both
+the files and the reference. An unrecognized installation is refused. Additional
+files inside the application directory are preserved and
 reported; inspect them manually before removing that directory. Remove an existing
 installation before installing a replacement.
 

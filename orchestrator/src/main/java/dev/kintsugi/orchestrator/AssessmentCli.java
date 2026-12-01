@@ -21,7 +21,8 @@ final class AssessmentCli {
               verify-host --profile=FILE [--json]
               assess --pid=N --shield=NAME --digest=SHA256 [--profile=FILE] [--closing-profile=FILE] [--fixture-pipes] [--json]
             --fixture-pipes authorizes the named test JVM only. Inherit its stdout on stdin and its stdin on FD 3.
-            Exit 0 completed, 1 verification failed, 2 invalid configuration, 3 unknown or incomplete.
+            Exit 0 completed/verified, 1 verification failed or qualified COVERAGE_GAP/RESIDUAL_EFFECT,
+            2 invalid configuration, 3 unknown or incomplete. Inventory success is not a coverage verdict.
             """;
     private final Path proc;
     private final boolean linux;
@@ -39,29 +40,53 @@ final class AssessmentCli {
                 case "inventory" -> Set.of("json");
                 case "verify-host" -> Set.of("json", "profile");
                 case "assess" -> Set.of("json", "pid", "shield", "digest", "profile", "closing-profile", "fixture-pipes");
-                default -> throw new IllegalArgumentException();
+                default -> throw configuration("command", "Choose inventory, verify-host or assess. Run --help for syntax.");
             };
             var options = new HashMap<String,String>();
             for (int i = 1; i < args.length; i++) {
-                if (!args[i].startsWith("--")) throw new IllegalArgumentException();
+                if (!args[i].startsWith("--"))
+                    throw configuration("options", "Use --option=value syntax. Run --help for supported options.");
                 String[] part = args[i].substring(2).split("=", 2);
                 boolean flag = Set.of("json","fixture-pipes").contains(part[0]);
-                if (!allowed.contains(part[0]) || flag != (part.length == 1)
-                        || (!flag && part[1].isBlank())
-                        || options.put(part[0], flag ? "true" : part[1]) != null) throw new IllegalArgumentException();
+                if (!allowed.contains(part[0]))
+                    throw configuration("options", "Remove unsupported options. Run --help for this command's options.");
+                if (flag != (part.length == 1) || (!flag && part[1].isBlank()))
+                    throw configuration(part[0], flag ? "Use this flag without a value."
+                            : "Supply a nonempty value using --option=value.");
+                if (options.put(part[0], flag ? "true" : part[1]) != null)
+                    throw configuration(part[0], "Supply each option only once.");
             }
             OperatorProfile profile = null;
             if (options.containsKey("profile")) {
                 try { profile = OperatorProfile.load(Path.of(options.get("profile")), JSON); }
-                catch (IOException invalid) { throw new IllegalArgumentException(); }
+                catch (NoSuchFileException missing) {
+                    throw configuration("profile", "Check that --profile names an existing operator profile file.");
+                } catch (AccessDeniedException | SecurityException denied) {
+                    throw configuration("profile", "Check permission to read the operator profile. Keep its contents private.");
+                } catch (IOException | RuntimeException invalid) {
+                    throw configuration("profile", "Supply a readable, valid operator JSON profile with complete policy, nonce and window fields. See LINUX-VALIDATION.md.");
+                }
             }
             if ((command.equals("verify-host") || options.containsKey("fixture-pipes")) && profile == null)
-                throw new IllegalArgumentException();
+                throw configuration("profile", "Supply --profile=FILE for verify-host or --fixture-pipes. Use independently approved operator policy.");
             report.put("command", command);
             if (command.equals("assess")) {
-                long pid = Long.parseLong(options.get("pid"));
-                if (pid <= 0) throw new IllegalArgumentException();
-                var shield = new Shield(options.get("shield"), options.get("digest"));
+                for (String required : List.of("pid", "shield", "digest")) {
+                    if (!options.containsKey(required))
+                        throw configuration(required, "Supply --pid=N, --shield=NAME and --digest=SHA256 for assess.");
+                }
+                long pid;
+                try { pid = Long.parseLong(options.get("pid")); }
+                catch (NumberFormatException invalid) {
+                    throw configuration("pid", "Supply --pid as a positive decimal process ID visible to this observer.");
+                }
+                if (pid <= 0)
+                    throw configuration("pid", "Supply --pid as a positive decimal process ID visible to this observer.");
+                Shield shield;
+                try { shield = new Shield(options.get("shield"), options.get("digest")); }
+                catch (IllegalArgumentException invalid) {
+                    throw configuration("shield/digest", "Use a shield name of 1-255 letters, digits, dots, underscores or hyphens starting with a letter or digit, and a 64-digit hexadecimal payload digest.");
+                }
                 exit = assess(pid, shield, profile, options.get("closing-profile"), options.containsKey("fixture-pipes"), report);
             } else if (command.equals("verify-host")) {
                 var receipt = receipt(profile, null, report);
@@ -81,9 +106,17 @@ final class AssessmentCli {
         } catch (IOException | SecurityException unavailable) {
             report.put("reasons", List.of(linux ? "procfs_unavailable" : "unsupported_environment"));
             exit = 3;
+        } catch (ConfigurationError invalid) {
+            report.clear();
+            report.put("error", "invalid_configuration");
+            report.put("field", invalid.field);
+            report.put("guidance", invalid.getMessage());
+            exit = 2;
         } catch (RuntimeException invalid) {
             report.clear();
             report.put("error", "invalid_configuration");
+            report.put("field", "configuration");
+            report.put("guidance", "Check command options and the operator profile schema. Run --help and consult LINUX-VALIDATION.md.");
             exit = 2;
         }
         try {
@@ -96,6 +129,19 @@ final class AssessmentCli {
             });
         } catch (IOException failure) { return 3; }
         return exit;
+    }
+
+    // Only fixed application text and recognized field names enter public errors.
+    private static ConfigurationError configuration(String field, String guidance) {
+        return new ConfigurationError(field, guidance);
+    }
+
+    private static final class ConfigurationError extends IllegalArgumentException {
+        final String field;
+        ConfigurationError(String field, String guidance) {
+            super(guidance);
+            this.field = field;
+        }
     }
 
     private OperatorProfile.Receipt receipt(OperatorProfile p, String boot, Map<String,Object> report) {

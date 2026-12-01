@@ -12,13 +12,27 @@ case "$prefix" in /*) ;; *) fail "Prefix must be absolute." ;; esac
 app=$prefix/lib/kintsugi
 [ ! -L "$app" ] && [ -f "$app/INSTALLATION" ] || fail "No recognized installation at this prefix."
 [ "$(cat "$app/INSTALLATION")" = kintsugi-0.1.0-alpha ] || fail "Unknown installation marker."
+command -v sha256sum >/dev/null || fail "Required utility is unavailable: sha256sum"
+reference=$app/LAUNCHER.sha256
+[ ! -L "$reference" ] && [ -f "$reference" ] && [ -r "$reference" ] ||
+    fail "Integrity reference is missing or unreadable. Restore it from a trusted installation record before removal."
+expected=$(cat "$reference")
+[ "${#expected}" -eq 64 ] || fail "Invalid launcher integrity reference. Restore the trusted installation record."
+case "$expected" in *[!0-9a-f]*) fail "Invalid launcher integrity reference. Restore the trusted installation record." ;; esac
+matches_launcher() {
+    [ ! -L "$1" ] && [ -f "$1" ] && [ -r "$1" ] || return 1
+    actual=$(sha256sum < "$1") || return 1
+    [ "${actual%% *}" = "$expected" ]
+}
+matches_launcher "$app/kintsugi" ||
+    fail "Installed launcher has changed. Restore the launcher from the trusted bundle before uninstalling."
 if [ -e "$prefix/bin/kintsugi" ] || [ -L "$prefix/bin/kintsugi" ]; then
-    [ ! -L "$prefix/bin/kintsugi" ] && cmp -s "$prefix/bin/kintsugi" "$app/kintsugi" ||
-        fail "Launcher has changed. Resolve it before uninstalling."
+    matches_launcher "$prefix/bin/kintsugi" ||
+        fail "Launcher has changed. Restore the launcher from the trusted bundle before uninstalling."
     rm -- "$prefix/bin/kintsugi"
 fi
 # Only named installation files are removed. User configuration and evidence are retained.
-rm -f -- "$app/kintsugi.jar" "$app/kintsugi" "$app/LICENSE" "$app/NOTICE" "$app/THIRD-PARTY-NOTICES.md" "$app/INSTALLATION" "$app/uninstall.sh"
+rm -f -- "$app/kintsugi.jar" "$app/kintsugi" "$app/LICENSE" "$app/NOTICE" "$app/THIRD-PARTY-NOTICES.md" "$app/INSTALLATION" "$app/uninstall.sh" "$app/LAUNCHER.sha256"
 rm -f -- "$app/licenses/Apache-2.0.txt"
 rmdir -- "$app/licenses" 2>/dev/null || :
 rmdir -- "$app" || fail "Additional files remain in $app. They were preserved."

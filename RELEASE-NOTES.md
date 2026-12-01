@@ -10,7 +10,16 @@ Experimental Linux / Java 21 CLI for per-JVM Shirudo shield coverage assessment.
   B `BEHAVIOR_CORROBORATED` / exit 0. Both opening/closing attestations verified,
   identities stayed stable and reason lists were empty.
 - Missing closing evidence failed closed as `UNKNOWN` / exit 3 after 10.085s.
-- Full Maven verification: 62 passing tests, no failures, errors or skips.
+- Recorded qualification verification: 62 passing tests.
+- Post-acceptance local Maven verification: 68 passing tests, no failures,
+  errors or skips, including six new configuration/help regressions.
+- Removal now checks both launcher paths against a separately stored original
+  SHA-256 reference; in-place edits, replacements and invalid references fail
+  before deletion. The owner/root can still rewrite this local reference.
+- Configuration errors provide fixed field-specific guidance without echoing
+  supplied paths, unknown options, policy values or parser exceptions.
+- CLI help documents exit 1 for qualified COVERAGE_GAP/RESIDUAL_EFFECT as well
+  as verification failure.
 - Linux installation, standalone/installed CLI and removal passed for default
   and custom prefixes (including spaces); duplicate/changed-launcher/unsafe-prefix
   refusals and preservation of unrelated files also passed.
@@ -26,6 +35,10 @@ Java 21 must already be installed. Installation is user-local, supports an
 absolute custom prefix and refuses an existing installation.
 Removal uses the included `uninstall.sh` with the same prefix and preserves
 operator profiles, evidence and unrelated files.
+
+The protected qualification above is the historical engine `847f01c` result.
+Installer and diagnostic changes were checked locally; no protected qualification
+was repeated and no lab enrollment or trust reference changed.
 
 ## Scope
 

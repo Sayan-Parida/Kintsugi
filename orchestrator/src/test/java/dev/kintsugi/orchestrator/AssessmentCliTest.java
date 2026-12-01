@@ -74,4 +74,84 @@ class AssessmentCliTest {
         assertEquals(2, run(false, "assess", "--fixture-pipes", "--pid=42", "--shield=sql",
                 "--digest=" + "a".repeat(64)));
     }
+
+    @Test void helpExplainsQualifiedCoverageExitOne() {
+        assertEquals(0, run(true, "--help"));
+        assertTrue(bytes.toString().contains("1 verification failed or qualified COVERAGE_GAP/RESIDUAL_EFFECT"));
+        assertTrue(bytes.toString().contains("Inventory success is not a coverage verdict"));
+    }
+
+    @Test void missingAndInvalidAssessmentInputsGiveSafeGuidance() throws Exception {
+        assertEquals(2, run(true, "assess", "--json"));
+        assertEquals("pid", json.readTree(bytes.toByteArray()).path("field").asText());
+        for (String pid : new String[]{"private-pid-value", "0", "-1"}) {
+            assertEquals(2, run(true, "assess", "--pid=" + pid, "--shield=sql",
+                    "--digest=" + "a".repeat(64), "--json"));
+            var error = json.readTree(bytes.toByteArray());
+            assertEquals("pid", error.path("field").asText());
+            assertTrue(error.path("guidance").asText().contains("positive decimal"));
+            assertFalse(bytes.toString().contains("private-pid-value"));
+        }
+        assertEquals(2, run(true, "assess", "--pid=42", "--shield=sql",
+                "--digest=private-digest-value", "--json"));
+        assertTrue(bytes.toString().contains("64-digit hexadecimal"));
+        assertFalse(bytes.toString().contains("private-digest-value"));
+    }
+
+    @Test void optionErrorsExplainCorrectionsWithoutEchoingUnknownInput() throws Exception {
+        assertEquals(2, run(true, "private-command", "--json"));
+        assertEquals("command", json.readTree(bytes.toByteArray()).path("field").asText());
+        assertFalse(bytes.toString().contains("private-command"));
+        assertEquals(2, run(true, "inventory", "--private-option=secret-value", "--json"));
+        assertTrue(bytes.toString().contains("supported options"));
+        assertFalse(bytes.toString().contains("private-option"));
+        assertFalse(bytes.toString().contains("secret-value"));
+        assertEquals(2, run(true, "inventory", "--json", "--json"));
+        assertTrue(bytes.toString().contains("only once"));
+        assertEquals(2, run(true, "verify-host", "--profile", "--json"));
+        assertTrue(bytes.toString().contains("--option=value"));
+    }
+
+    @Test void profileErrorsDistinguishMissingAndMalformedWithoutExposingPaths() throws Exception {
+        assertEquals(2, run(true, "verify-host", "--json"));
+        assertTrue(bytes.toString().contains("--profile=FILE"));
+        var file = dir.resolve("private-profile-name.json");
+        assertEquals(2, run(true, "verify-host", "--profile=" + file, "--json"));
+        assertTrue(bytes.toString().contains("existing operator profile"));
+        assertFalse(bytes.toString().contains(file.toString()));
+        Files.writeString(file, "{private-enrollment-value");
+        assertEquals(2, run(true, "verify-host", "--profile=" + file, "--json"));
+        assertTrue(bytes.toString().contains("valid operator JSON profile"));
+        assertFalse(bytes.toString().contains("private-enrollment-value"));
+        assertFalse(bytes.toString().contains(file.toString()));
+    }
+
+    @Test void unreadableProfileGivesPrivatePermissionGuidance() throws Exception {
+        org.junit.jupiter.api.Assumptions.assumeTrue(Files.getFileStore(dir).supportsFileAttributeView("posix"));
+        var file = Files.writeString(dir.resolve("private-denied-profile.json"), "private-policy-value");
+        var permissions = Files.getPosixFilePermissions(file);
+        try {
+            Files.setPosixFilePermissions(file, java.util.Set.of());
+            org.junit.jupiter.api.Assumptions.assumeFalse(Files.isReadable(file), "Requires an unprivileged observer");
+            assertEquals(2, run(true, "verify-host", "--profile=" + file, "--json"));
+            assertTrue(bytes.toString().contains("permission to read"));
+            assertFalse(bytes.toString().contains(file.toString()));
+            assertFalse(bytes.toString().contains("private-policy-value"));
+        } finally {
+            Files.setPosixFilePermissions(file, permissions);
+        }
+    }
+
+    @Test void semanticProfileFailuresKeepParserDetailsPrivate() throws Exception {
+        var file = dir.resolve("private-profile.json");
+        Files.writeString(file, "{\"policy\":{\"configPcr\":8},\"verifier\":\"private-verifier-path\","
+                + "\"nonce\":\"private-nonce-value\"}");
+        assertEquals(2, run(true, "verify-host", "--profile=" + file, "--json"));
+        var error = json.readTree(bytes.toByteArray());
+        assertEquals("invalid_configuration", error.path("error").asText());
+        assertEquals("profile", error.path("field").asText());
+        assertTrue(error.path("guidance").asText().contains("complete policy, nonce and window"));
+        assertFalse(bytes.toString().contains("private-verifier-path"));
+        assertFalse(bytes.toString().contains("private-nonce-value"));
+    }
 }

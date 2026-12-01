@@ -11,7 +11,7 @@ case "$#" in
 esac
 case "$prefix" in /*) ;; *) fail "Prefix must be absolute." ;; esac
 [ "$prefix" != / ] || fail "The filesystem root cannot be an installation prefix."
-for tool in cp mkdir chmod mv mktemp rm rmdir ln stat id; do
+for tool in cp mkdir chmod mv mktemp rm rmdir ln stat id sha256sum; do
     command -v "$tool" >/dev/null || fail "Required utility is unavailable: $tool"
 done
 src=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
@@ -31,7 +31,7 @@ for dir in "$prefix" "$prefix/bin" "$prefix/lib"; do
 done
 stage=$(mktemp -d "$prefix/lib/.kintsugi-install.XXXXXX")
 cleanup() {
-    rm -f -- "$stage/kintsugi" "$stage/kintsugi.jar" "$stage/uninstall.sh" "$stage/LICENSE" "$stage/NOTICE" "$stage/THIRD-PARTY-NOTICES.md" "$stage/INSTALLATION"
+    rm -f -- "$stage/kintsugi" "$stage/kintsugi.jar" "$stage/uninstall.sh" "$stage/LICENSE" "$stage/NOTICE" "$stage/THIRD-PARTY-NOTICES.md" "$stage/INSTALLATION" "$stage/LAUNCHER.sha256"
     rm -f -- "$stage/licenses/Apache-2.0.txt"
     rmdir -- "$stage/licenses" 2>/dev/null || :
     rmdir -- "$stage" 2>/dev/null || :
@@ -42,6 +42,10 @@ mkdir "$stage/licenses"
 cp -- "$src/licenses/Apache-2.0.txt" "$stage/licenses/"
 printf '%s\n' 'kintsugi-0.1.0-alpha' > "$stage/INSTALLATION"
 chmod 755 "$stage/kintsugi" "$stage/uninstall.sh"
+# Store the original digest separately from both hard-linked launcher paths.
+launcher_hash=$(sha256sum < "$stage/kintsugi")
+printf '%s\n' "${launcher_hash%% *}" > "$stage/LAUNCHER.sha256"
+chmod 400 "$stage/LAUNCHER.sha256"
 if [ -n "${JAVA_HOME:-}" ]; then java=$JAVA_HOME/bin/java; else java=$(command -v java) || fail "Java 21 is required."; fi
 [ -x "$java" ] || fail "Cannot execute Java. Check JAVA_HOME."
 version=$("$java" -version 2>&1) || fail "Cannot execute Java."
