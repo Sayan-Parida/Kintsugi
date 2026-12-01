@@ -68,6 +68,8 @@ final class JvmWatcher {
                 activation = Activation.UNKNOWN;
             }
             if (identity == null && activation == Activation.EXPECTED_OPTION) activation = Activation.UNKNOWN;
+            if (previous != null && previous.ticks() == candidate.startTicks()
+                    && previous.startup() == activation && Objects.equals(previous.identity(), identity)) continue;
             var state = new State(pid, candidate.startTicks(), identity, activation);
             String type = null;
             if (previous == null) type = "JVM_DISCOVERED";

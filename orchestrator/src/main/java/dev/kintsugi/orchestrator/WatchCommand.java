@@ -1,12 +1,12 @@
 package dev.kintsugi.orchestrator;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.core.JsonFactory;
+import com.fasterxml.jackson.core.StreamWriteFeature;
 import dev.kintsugi.assurance.CoverageAssessment.*;
 import dev.kintsugi.linux.*;
 import java.io.*;
 import java.nio.file.*;
 import java.time.Duration;
-import java.util.LinkedHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -15,7 +15,7 @@ final class WatchCommand {
     static final int MAX_TRACKED = 1024;
     private WatchCommand() {}
 
-    static int run(Path proc, Path agent, long intervalMillis, boolean json, ObjectMapper mapper, PrintStream out) {
+    static int run(Path proc, Path agent, long intervalMillis, boolean json, PrintStream out) {
         var inventory = new JvmInventory(proc);
         var inspector = new JvmStartupInspector(proc);
         var watcher = new JvmWatcher(new JvmWatcher.Source() {
@@ -43,15 +43,15 @@ final class WatchCommand {
         Runtime.getRuntime().addShutdownHook(hook);
         try {
             emit(JvmWatcher.event("WATCH_STARTED", null, null, null, Activation.UNKNOWN,
-                    "poll_ms=" + intervalMillis + ";max_tracked=" + MAX_TRACKED), json, mapper, out, agent);
+                    "poll_ms=" + intervalMillis + ";max_tracked=" + MAX_TRACKED), json, out, agent);
             while (!stopping.get() && !worker.isInterrupted()) {
-                for (var event : watcher.poll()) emit(event, json, mapper, out, agent);
+                for (var event : watcher.poll()) emit(event, json, out, agent);
                 if (out.checkError()) return 3;
                 try { Thread.sleep(intervalMillis); }
                 catch (InterruptedException interrupted) { worker.interrupt(); break; }
             }
             emit(JvmWatcher.event("WATCH_STOPPED", null, null, null, Activation.UNKNOWN,
-                    "shutdown_requested"), json, mapper, out, agent);
+                    "shutdown_requested"), json, out, agent);
             return out.checkError() ? 3 : 0;
         } catch (IOException unavailable) {
             return 3;
@@ -63,23 +63,33 @@ final class WatchCommand {
         }
     }
 
-    static void emit(JvmWatcher.Event event, boolean json, ObjectMapper mapper, PrintStream out, Path agent) throws IOException {
-        var report = new LinkedHashMap<String, Object>();
-        report.put("schema", 1);
-        report.put("event", event.event());
-        report.put("at", event.at().toString());
-        if (event.pid() != null) report.put("pid", event.pid());
-        if (event.startTicks() != null) report.put("startTicks", event.startTicks());
-        if (event.previousStartTicks() != null) report.put("previousStartTicks", event.previousStartTicks());
-        report.put("expectedAgent", agent.toString());
-        report.put("startup", event.startup());
-        report.put("detail", event.detail());
-        report.put("startupObservationOnly", true);
-        report.put("hostVerification", "UNKNOWN");
-        report.put("behaviour", "INCONCLUSIVE");
-        report.put("coverage", "UNKNOWN");
-        if (json) out.println(mapper.writeValueAsString(report));
-        else out.printf("%s %s%s startup=%s coverage=UNKNOWN behaviour=INCONCLUSIVE expectedAgent=%s %s%n",
+    private static final class Json {
+        static final JsonFactory FACTORY = JsonFactory.builder()
+                .disable(StreamWriteFeature.AUTO_CLOSE_TARGET).build();
+    }
+
+    static void emit(JvmWatcher.Event event, boolean json, PrintStream out, Path agent) throws IOException {
+        if (json) {
+            // Fixed fields need no data binding, reflection, map or cached evidence.
+            try (var generator = Json.FACTORY.createGenerator(out)) {
+                generator.writeStartObject();
+                generator.writeNumberField("schema", 1);
+                generator.writeStringField("event", event.event());
+                generator.writeStringField("at", event.at().toString());
+                if (event.pid() != null) generator.writeNumberField("pid", event.pid());
+                if (event.startTicks() != null) generator.writeNumberField("startTicks", event.startTicks());
+                if (event.previousStartTicks() != null) generator.writeNumberField("previousStartTicks", event.previousStartTicks());
+                generator.writeStringField("expectedAgent", agent.toString());
+                generator.writeStringField("startup", event.startup().name());
+                generator.writeStringField("detail", event.detail());
+                generator.writeBooleanField("startupObservationOnly", true);
+                generator.writeStringField("hostVerification", "UNKNOWN");
+                generator.writeStringField("behaviour", "INCONCLUSIVE");
+                generator.writeStringField("coverage", "UNKNOWN");
+                generator.writeEndObject();
+                generator.writeRaw('\n');
+            }
+        } else out.printf("%s %s%s startup=%s coverage=UNKNOWN behaviour=INCONCLUSIVE expectedAgent=%s %s%n",
                 event.at(), event.event(), event.pid() == null ? "" : " pid=" + event.pid() + " startTicks=" + event.startTicks()
                         + (event.previousStartTicks() == null ? "" : " previousStartTicks=" + event.previousStartTicks()),
                 event.startup(), agent, event.detail());

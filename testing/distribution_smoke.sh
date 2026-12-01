@@ -19,6 +19,22 @@ cmp "$work/expected" "$work/actual"
 [ "$(find "$bundle" -type l | wc -l)" -eq 0 ]
 "$java" -jar "$dist/kintsugi-0.1.0-alpha.jar" --help > "$work/standalone-help"
 grep -q 'inventory' "$work/standalone-help"
+# Default help must skip both Spring context and JSON mapper initialization.
+"$java" "-Xlog:class+load=info:file=$work/direct-classes" -jar "$dist/kintsugi-0.1.0-alpha.jar" --help > "$work/direct-help"
+if grep -E 'org[.]springframework[.]context[.]|com[.]fasterxml[.]jackson[.]databind[.]ObjectMapper' "$work/direct-classes" >/dev/null; then
+    echo "Default help initialized an unnecessary framework." >&2
+    exit 1
+fi
+"$java" -Dkintsugi.spring=true -jar "$dist/kintsugi-0.1.0-alpha.jar" --help > "$work/spring-help"
+cmp "$work/direct-help" "$work/spring-help"
+echo "PASS: direct entry skips Spring/Jackson for help; optional Spring entry retains CLI parity"
+# The already bundled Boot tools can build a flat runtime without new dependencies.
+"$java" -Djarmode=tools -jar "$dist/kintsugi-0.1.0-alpha.jar" extract --destination "$work/flat with spaces"
+"$java" -XX:+UseSerialGC -Xms8m -XX:TieredStopAtLevel=1 -jar "$work/flat with spaces/kintsugi-0.1.0-alpha.jar" --help > "$work/flat-help"
+cmp "$work/direct-help" "$work/flat-help"
+"$java" -Dkintsugi.spring=true -jar "$work/flat with spaces/kintsugi-0.1.0-alpha.jar" --help > "$work/flat-spring-help"
+cmp "$work/direct-help" "$work/flat-spring-help"
+echo "PASS: flat extracted runtime supports tuned direct and Spring entries with spaces in its path"
 export HOME="$work/home with spaces"
 mkdir "$HOME"
 printf 'private operator record\n' > "$HOME/operator-evidence"

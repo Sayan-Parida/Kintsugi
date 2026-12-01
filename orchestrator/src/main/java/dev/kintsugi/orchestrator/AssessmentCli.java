@@ -10,11 +10,14 @@ import java.time.Duration;
 import java.util.*;
 
 final class AssessmentCli {
-    private static final ObjectMapper JSON = new ObjectMapper()
-            .enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
-            .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
-            .enable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
-            .disable(MapperFeature.ALLOW_COERCION_OF_SCALARS);
+    // Help and terminal-only commands do not need to initialize Jackson.
+    private static final class Json {
+        static final ObjectMapper MAPPER = new ObjectMapper()
+                .enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
+                .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+                .enable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
+                .disable(MapperFeature.ALLOW_COERCION_OF_SCALARS);
+    }
     private static final String HELP = """
             Kintsugi | read-only JVM shield assurance
               inventory [--json]
@@ -71,11 +74,11 @@ final class AssessmentCli {
                 if (interval < 250 || interval > 3600000)
                     throw configuration("interval-ms", "Supply an integer polling interval from 250 to 3600000 milliseconds.");
                 if (!linux) throw new IOException();
-                return WatchCommand.run(proc, Path.of("/run/shirudo-java", shield + ".jar"), interval, json, JSON, out);
+                return WatchCommand.run(proc, Path.of("/run/shirudo-java", shield + ".jar"), interval, json, out);
             }
             OperatorProfile profile = null;
             if (options.containsKey("profile")) {
-                try { profile = OperatorProfile.load(Path.of(options.get("profile")), JSON); }
+                try { profile = OperatorProfile.load(Path.of(options.get("profile")), Json.MAPPER); }
                 catch (NoSuchFileException missing) {
                     throw configuration("profile", "Check that --profile names an existing operator profile file.");
                 } catch (AccessDeniedException | SecurityException denied) {
@@ -137,7 +140,7 @@ final class AssessmentCli {
             exit = 2;
         }
         try {
-            if (json) out.println(JSON.writeValueAsString(report));
+            if (json) out.println(Json.MAPPER.writeValueAsString(report));
             else report.forEach((key,value) -> {
                 if (key.equals("jvms") && value instanceof List<?> rows) {
                     out.printf("Visible JVMs (%d)%n", rows.size());
@@ -229,7 +232,7 @@ final class AssessmentCli {
             long deadline = System.nanoTime() + Duration.ofSeconds(10).toNanos();
             while (closing == null && System.nanoTime() < deadline) {
                 try {
-                    var loaded = OperatorProfile.load(Path.of(closingFile), JSON);
+                    var loaded = OperatorProfile.load(Path.of(closingFile), Json.MAPPER);
                     if (!java.time.Instant.parse(loaded.window().issued()).isBefore(finished)) closing = loaded;
                     else closingError = "closing_attestation_predates_assessment";
                 } catch (IOException | RuntimeException invalid) { closingError = "closing_profile_invalid_or_missing"; }

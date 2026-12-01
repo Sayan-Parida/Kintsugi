@@ -50,7 +50,7 @@ public final class JvmInventory {
                     break;
                 }
                 String name = entry.getFileName().toString();
-                if (!name.matches("[1-9][0-9]{0,9}")) {
+                if (!processName(name)) {
                     continue;
                 }
                 try {
@@ -80,16 +80,30 @@ public final class JvmInventory {
         return new Snapshot(bootId, candidates, unreadable, truncated);
     }
 
+    private static boolean processName(String name) {
+        if (name.isEmpty() || name.length() > 10 || name.charAt(0) < '1' || name.charAt(0) > '9') return false;
+        for (int i = 1; i < name.length(); i++) {
+            if (name.charAt(i) < '0' || name.charAt(i) > '9') return false;
+        }
+        return true;
+    }
+
     static long startTicks(String stat) {
-        // The parenthesized command may itself contain spaces and parentheses.
-        int commEnd = stat.lastIndexOf(')');
-        if (commEnd < 0) {
-            throw new IllegalArgumentException("Missing process name in proc stat");
+        // Skip fields without splitting all of stat; command names can contain ')'.
+        int end = stat.lastIndexOf(')');
+        if (end < 0) throw new IllegalArgumentException("Missing process name in proc stat");
+        int position = end + 1;
+        for (int field = 0; field <= 19; field++) {
+            while (position < stat.length() && whitespace(stat.charAt(position))) position++;
+            int start = position;
+            while (position < stat.length() && !whitespace(stat.charAt(position))) position++;
+            if (start == position) throw new IllegalArgumentException("Missing start time in proc stat");
+            if (field == 19) return Long.parseLong(stat.substring(start, position));
         }
-        String[] fields = stat.substring(commEnd + 1).strip().split("\\s+");
-        if (fields.length < 20) {
-            throw new IllegalArgumentException("Missing start time in proc stat");
-        }
-        return Long.parseLong(fields[19]);
+        throw new IllegalArgumentException("Missing start time in proc stat");
+    }
+
+    static boolean whitespace(char value) {
+        return value == ' ' || (value >= '\t' && value <= '\r');
     }
 }

@@ -17,7 +17,7 @@ class WatchCommandTest {
         var bytes = new ByteArrayOutputStream();
         var event = JvmWatcher.event("JVM_DISCOVERED", 42L, 7L, null, Activation.EXPECTED_OPTION, "startup_observation_only");
         Path agent = Path.of("/run/shirudo-java/sql.jar");
-        WatchCommand.emit(event, true, json, new PrintStream(bytes), agent);
+        WatchCommand.emit(event, true, new PrintStream(bytes), agent);
         var d = json.readTree(bytes.toByteArray());
         assertEquals("UNKNOWN", d.path("coverage").asText());
         assertEquals("UNKNOWN", d.path("hostVerification").asText());
@@ -25,7 +25,7 @@ class WatchCommandTest {
         assertTrue(d.path("startupObservationOnly").asBoolean());
         assertEquals(agent.toString(), d.path("expectedAgent").asText());
         bytes.reset();
-        WatchCommand.emit(event, false, json, new PrintStream(bytes), agent);
+        WatchCommand.emit(event, false, new PrintStream(bytes), agent);
         assertTrue(bytes.toString().contains("startup=EXPECTED_OPTION coverage=UNKNOWN"));
     }
 
@@ -51,7 +51,7 @@ class WatchCommandTest {
         var bytes = new ByteArrayOutputStream();
         var result = new AtomicInteger(-1);
         var worker = new Thread(() -> result.set(WatchCommand.run(proc, Path.of("/run/shirudo-java/sql.jar"),
-                60000, true, json, new PrintStream(bytes))));
+                60000, true, new PrintStream(bytes))));
         worker.start();
         try {
             long end = System.nanoTime() + java.time.Duration.ofSeconds(3).toNanos();
@@ -74,6 +74,25 @@ class WatchCommandTest {
         var broken = new PrintStream(new OutputStream() {
             public void write(int value) throws IOException { throw new IOException("private pipe error"); }
         });
-        assertEquals(3, WatchCommand.run(proc, Path.of("/run/shirudo-java/sql.jar"), 60000, true, json, broken));
+        assertEquals(3, WatchCommand.run(proc, Path.of("/run/shirudo-java/sql.jar"), 60000, true, broken));
+    }
+
+    @Test void streamingEventsEscapeStringsPreserveNumbersAndLeaveOutputOpen() throws Exception {
+        var bytes = new ByteArrayOutputStream();
+        var out = new PrintStream(bytes) {
+            public void close() { fail("Event writer must not close the caller's output"); }
+        };
+        String detail = "quote=\" newline=\n unicode=€";
+        var event = JvmWatcher.event("PID_REUSED", 42L, 8L, 7L, Activation.OPTION_ABSENT, detail);
+        for (int i = 0; i < 2; i++) WatchCommand.emit(event, true, out, Path.of("/run/shirudo-java/sql.jar"));
+        var lines = bytes.toString(java.nio.charset.StandardCharsets.UTF_8).split("\n");
+        assertEquals(2, lines.length);
+        for (String line : lines) {
+            var row = json.readTree(line);
+            assertEquals(detail, row.path("detail").asText());
+            assertTrue(row.path("pid").isIntegralNumber());
+            assertEquals(7L, row.path("previousStartTicks").asLong());
+            assertEquals("UNKNOWN", row.path("coverage").asText());
+        }
     }
 }

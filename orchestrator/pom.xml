@@ -40,6 +40,9 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <mainClass>dev.kintsugi.orchestrator.KintsugiCli</mainClass>
+                </configuration>
             </plugin>
         </plugins>
     </build>

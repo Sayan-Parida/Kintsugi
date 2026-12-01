@@ -1,6 +1,6 @@
 # Kintsugi architecture
 
-**Proposed MVP.** One Linux target, a declared set of long-lived HotSpot processes and one upstream Java shield, `java-sql-inj`. An unprivileged, non-web Spring Boot command orchestrates one assessment. A Linux operator outside the target verifies Shirudo evidence and assembles the final report. The target administrator handles upstream lifecycle operations, and service owners control JVM starts. The same Java distribution can run in observation and reporting roles. No resident network service is required. See [upstream contracts](UPSTREAM-ANALYSIS.md), [technical decisions](FEASIBILITY.md) and [trust boundaries](THREAT-MODEL.md).
+**Proposed MVP.** One Linux target, a declared set of long-lived HotSpot processes and one upstream Java shield, `java-sql-inj`. An unprivileged direct Java CLI runs assessments and passive monitoring. Spring Boot orchestration remains available explicitly, without initializing a context for ordinary CLI use. A Linux operator outside the target verifies Shirudo evidence and assembles the final report. The target administrator handles upstream lifecycle operations, and service owners control JVM starts. The same Java distribution can run in observation and reporting roles. No resident network service is required. See [upstream contracts](UPSTREAM-ANALYSIS.md), [technical decisions](FEASIBILITY.md) and [trust boundaries](THREAT-MODEL.md).
 
 ## Deployment and data flow
 
@@ -31,10 +31,31 @@ Choose **Java 21 LTS**, with one pinned, maintained x86-64 HotSpot distribution/
 | `assurance-core` | Pure Java records for intent, process lifetime, evidence provenance, observation intervals, verdicts and reasons. Deterministic reducer with explicit missing/conflict branches. No Spring, shell, Attach API or transformer dependency. |
 | `shirudo-cli` | Operator-side adapter for the real prediction and verification executables, plus versioned readers for existing target outputs. Maps documented schema, verdict, exit code and explicit verification profile to typed observations. Holds no signing keys. Preserves original evidence and the exact arguments used. Depends on core. |
 | `linux-jvm` | Read-only process discovery and bounded metadata collection. Optional, explicitly enabled same-user `jcmd` adapter for startup clues; passive discovery works with attach disabled. Depends on core. |
-| `orchestrator` | Spring Boot command-line lifecycle, configuration, scheduling of a single run, deadlines, file import/export and error reporting. Wires the adapters and core in the requested role. No web server or embedded agent. |
+| `orchestrator` | Direct Java command-line lifecycle, optional Spring Boot orchestration, configuration, bounded monitoring, deadlines, file import/export and error reporting. Wires the adapters and core in the requested role. No web server or embedded agent. |
 | `assurance-fixtures` | Test scope only. Long-lived cooperative H2 application and local supervisor; an operator-supplied, signed upstream shield is an external test input. Exercises JDBC from the same loader and process under observation. No fixture endpoint in arbitrary JVMs. |
 
 These are build/module boundaries within one project. Data flows from adapters into the pure reducer. Platform-specific code remains behind adapters so Windows can run report and contract tests. Keep all Spring dependencies out of fixtures and instrumentation; the SQL agent retains its own upstream build and classpath.
+
+## CLI startup and polling cost
+
+The executable JAR starts `KintsugiCli` by default, which calls the existing
+`AssessmentCli` directly. `java -Dkintsugi.spring=true -jar ...` retains the
+`KintsugiApplication` application context and its CLI bean for orchestration.
+Packaging and dependencies remain compatible with Spring Boot. Profile parsing
+and general reports retain the strict mapper, initialized only when required.
+Fixed watch events use the existing streaming JSON generator. Terminal help and
+either watch output mode avoid data-binding mapper initialization.
+
+Polling reads fresh startup data every time. Both double-read identity checks
+before and after startup inspection remain intact; no identity, startup-result
+or attestation cache replaces these reads. Device and inode come from one Unix
+attribute snapshot rather than two calls. Stat parsing selects field 22 without
+splitting all fields, and agent classification scans only relevant token ranges
+without retaining unrelated environment tokens. A synchronized 4 KiB scratch
+buffer replaces repeated small-read arrays and is zeroed after every read.
+The 1 MiB per-file limit and whole-input UTF-8 decoding remain unchanged.
+Unchanged watcher state is compared after fresh inspection, avoiding redundant
+state records. The validation sequence is preserved.
 
 ## Identity and operator intent
 
