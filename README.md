@@ -60,6 +60,11 @@ The observer remains Java 21. See [contracts, safe fixture usage and local
 results](docs/JAVA-SHIELDS.md) before using the additional shield.
 The existing protected qualification supervisor remains SQL-specific.
 
+The latest protected Base64 attempt stopped at preflight on 2026-12-02:
+the preserved guest is stopped, its transient units are unavailable, and the
+fixed verifier policy remains SQL-specific. No fresh quotes or protected
+Base64 outcomes were collected. [Blockers and completed host checks](docs/validation/base64-protected-preflight-20261202.json).
+
 ## Architecture
 
 | Maven module | Responsibility |

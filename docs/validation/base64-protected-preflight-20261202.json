@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "date": "2026-12-02",
+  "engineCommit": "4012b87c1e9aefd3d49035faacc1bfa8e820f5e9",
+  "status": "BLOCKED_AT_READ_ONLY_PREFLIGHT",
+  "protectedVmExecuted": false,
+  "freshAttestationsCollected": 0,
+  "guest": {
+    "qemuOrSwtpmRunning": false,
+    "preservedFilesPresent": true,
+    "upstreamLauncherRefusesExistingState": true,
+    "resumeOptionPresent": false,
+    "preservedTransientQemuUnitLoadState": "not-found",
+    "preservedTransientSwtpmUnitLoadState": "not-found"
+  },
+  "verifier": {
+    "serviceState": "inactive",
+    "fixedPolicyMatchesPreviouslyApprovedSqlTemplate": true,
+    "policyMatchesAkOnlyAcceptanceHash": true,
+    "acceptanceScope": "USER_APPROVED_AK_ONLY",
+    "mappedShield": "java-sql-inj",
+    "policyRootOwned": true,
+    "policyGroupOrWorldWritable": false,
+    "receiverChecksExactPolicy": true,
+    "receiverRequiresInitrd": true
+  },
+  "targetCompatibility": {
+    "lastDocumentedGuestJdkFeature": 21,
+    "base64RequiredFeature": 24,
+    "liveTargetCompatibilityVerified": false,
+    "privateHostJdk25Available": true,
+    "jdk25DeployedToGuestByThisWork": false
+  },
+  "blockers": [
+    "No running protected guest or surviving user VM unit was found; the upstream creation path refuses preserved state and has no resume option.",
+    "The fixed verifier policy matches the approved SQL template; no Base64-specific approved measurement policy is installed.",
+    "A compatible JDK 24+ target and effective AVX <= 2 have not been verified in the preserved guest. Host-local JDK 25 checks are not target evidence."
+  ],
+  "notPerformed": [
+    "guest start/reprovision/reset",
+    "signing or deployment",
+    "policy/reference changes",
+    "verifier activation",
+    "protected supervision",
+    "fresh opening/closing attestation collection"
+  ],
+  "hostOnlyMavenVerification": {
+    "tests": 97,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "hostOnlySqlRegressionSuites": {
+    "dev.kintsugi.fixtures.SqlShieldFixtureTest": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "dev.kintsugi.assurance.FixtureAssessmentSessionTest": {
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "dev.kintsugi.orchestrator.FixturePipesTest": {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "protectedSqlRegressionExecuted": false,
+  "protectedNegativeCasesExecuted": false,
+  "protectedCoverage": "NOT_ASSESSED",
+  "base64SpecificSupervisorImplemented": false,
+  "freshOpeningAttestation": "NOT_COLLECTED",
+  "freshClosingAttestation": "NOT_COLLECTED",
+  "nextRequiredReview": [
+    "Preservation-only recovery/start plan for the same guest using original disk, TPM state, AK and enrollment; never invoke the fresh-creation path over preserved state.",
+    "Confirm a compatible JDK 24+ target and effective UseAVX <= 2 before any Base64 candidate runs.",
+    "Prepare the authorized signed Base64 artifact and independently predict its complete event history; review the candidate payload/chain and boot mapping before accepting any changed trust reference.",
+    "Only after those gates pass, implement/run Base64-specific supervision with genuine opening/closing attestations and protected negative/SQL regression cases."
+  ]
+}

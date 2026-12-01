@@ -137,3 +137,44 @@ or reprovision/reset the preserved guest to make that pass. The existing SQL
 qualification and software-TPM limitations remain historical and unchanged.
 No live attach, retirement, MIME/URL decoder, generic JVM protection, production
 or hardware-rooted assurance is established by these local checks.
+
+## Protected attempt stopped at preflight (2026-12-02)
+
+The requested protected-lab execution did not start.
+[Sanitized preflight record](validation/base64-protected-preflight-20261202.json).
+
+- No QEMU/swtpm guest was running. Preserved guest disk, TPM and enrollment
+  state are present, but its previous transient user units report not-found.
+  The pinned upstream creation path refuses the existing state directory and
+  has no resume option. It was not invoked to replace or recreate the guest.
+- The restricted verifier service is inactive. Its root-owned, non-writable
+  policy still matches the approved SQL template and the AK-only acceptance
+  record. The receiver correctly requires exact policy arguments and initrd
+  verification. That policy is not an approved Base64 post-load chain.
+- The preserved guest's last documented JDK is 21; no live JDK 24+ or AVX safety
+  check was possible. The private host JDK 25 and earlier local guard results
+  do not establish target compatibility.
+
+Lab actions stopped at these gates. No signing, deployment, verifier activation,
+policy update, enrollment reset, guest boot/reprovisioning or fresh quote
+collection was performed. Base64-specific protected supervision was not
+implemented or executed after the stop. There are no new opening/closing
+attestation verdicts, protected coverage results, protected negative cases or
+protected SQL regression results to publish.
+
+Independent host checks were completed: full Maven verification passed 97 tests,
+zero failures/errors/skips, including the existing SQL fixture, SQL session and
+stdout-framing regressions. Incomplete/conflicting evidence remained UNKNOWN
+in those host regression tests; this is not a protected-guest negative test.
+
+Resumption requires a reviewed preservation-only start plan for the same guest,
+confirmation of a compatible target JVM and effective UseAVX <= 2, and a concrete
+independent Base64 measurement candidate. The task authorizes the existing signing
+workflow, but it does not supply independently reviewed Base64 reference values.
+Keep the AK, boot/binding/config expectations and restricted transport boundaries
+unchanged unless a separately reviewed change is explicitly authorized. Predict
+the full expected history from trusted build/enrollment artifacts; do not fill
+policy gaps from guest measurements or refresh trusted expectations to pass.
+Then implement and run the minimal Base64 supervisor and genuine regression
+cases. The historical SQL qualification and the unprotected Base64 observations
+above remain separate records.
