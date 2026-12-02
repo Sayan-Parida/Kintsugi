@@ -245,3 +245,24 @@ route, stable cooperative process identities and this observation interval.
 The host controls swtpm and the guest observer is explicitly trusted. Kernel/UKI
 hardware measurement, hostile-guest remote assurance, generic protection,
 systemd propagation, live attach and retirement/reversal are not established.
+
+## Later preserved-guest recovery (2026-12-02)
+
+A later preservation-only recovery reused this lab's disk, TPM and enrollment.
+One controlled boot completed initrd enforcement, authenticated configuration and
+SQL restoration, with fresh cryptographic proof of pinned AK continuity and live
+JDK 25/AVX safety checks. Normal poweroff and TPM Shutdown(CLEAR) were verified;
+the guest is stopped at a new clean paired checkpoint. A subsequent restart was
+not executed as part of that single-boot recovery.
+
+This did **not** rerun the Java assessment engine or the two-JVM procedure above.
+The overall native verdict against the unchanged historical policy remains fail:
+SQL restored in the init set has a different history from SQL loaded after boot.
+Signature/PCR/config subchecks passing do not override that failed state check.
+A new boot/session mapping and independently reviewed expected history require
+separate approval; never delete archives/sealed files or relax the fresh-agent
+precondition to rerun this driver.
+
+[Sanitized recovery details](docs/SHIRUDO-RECOVERY.md) explain the lifecycle and
+remaining Base64 qualification gates. Raw enrollment, policy, TPM measurements
+and evidence remain private.

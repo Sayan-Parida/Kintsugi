@@ -1,0 +1,127 @@
+# Preserved Shirudo guest recovery
+
+On 2026-12-02, one controlled recovery boot reused the existing protected lab's
+disk, TPM state, AK and enrollment. The guest completed Shirudo initialization
+and was then powered off normally. The TPM transcript confirmed successful
+Shutdown(CLEAR); both daemons exited and a new paired clean checkpoint was
+verified. Earlier snapshots remain preserved.
+
+**This is successful guest recovery, not protected Base64 qualification or a
+passing overall host-policy verdict.** No Java assessment or two-JVM qualification
+was performed during recovery.
+
+[Sanitized recovery summary](validation/shirudo-recovery-20261202.json) ·
+[Historical preflight](validation/base64-protected-preflight-20261202.json) ·
+[Java shield contracts](JAVA-SHIELDS.md) ·
+[Historical SQL qualification](../LINUX-VALIDATION.md)
+
+## Failure mechanism and TPM epoch transition
+
+The pinned upstream commit remains
+39923c519f601c687a6c95aff40a3733172d5673, with the previously approved PID namespace
+kernel configuration. No upstream runtime source was modified.
+
+The earlier preserved-guest start failed while loading authenticated boot settings.
+Its TPM restart retained the old reset epoch but cleared the configuration PCR,
+while the durable configuration history still required its prior measurement.
+Upstream config_update_boot therefore reused the existing epoch and
+check_record rejected the live PCR mismatch with EUCLEAN (reported as
+"Structure needs cleaning"). This was an intentional consistency refusal, also
+covered by the pinned upstream restart test, rather than a reason to repair
+filesystems or delete authenticated records.
+
+After snapshot verification, the approved existing-state maintenance sequence
+performed an orderly TPM Shutdown(CLEAR). The next guest Startup(CLEAR) established
+a new reset epoch, with the restart counter returning to zero. Native init
+advanced the configuration BOOT history for the same signed root. There was no
+TPM2_Clear, replacement key/enrollment, manual PCR extension or configuration edit.
+Exact counters, PCR values and enrollment identifiers remain private.
+
+Transient service readiness was corrected with Type=exec and bounded checks of
+the executable, exact argument bytes, PID/start time, unit invocation, cgroup and
+unlimited locked-memory limits. Short private Unix socket paths and permissions
+were checked before starting the daemon. A foreground WSL session remained active
+through shutdown; transient systemd units alone were not treated as a lifetime
+guarantee. Earlier failed attempts and their evidence were retained.
+
+## Actual recovery observations
+
+| Area | Observed result |
+| --- | --- |
+| Preservation | Paired snapshots and retained boot artifact checks passed; original enrollment and verifier policy were unchanged. |
+| Shirudo | Native status ok; LSM attached, keyrings sealed, register bound in the initrd and measurement-chain replay intact. |
+| Configuration | New BOOT event, same signed root, no pending activation; configuration history matched the quoted PCR. |
+| SQL shield | Previously signed, unchanged java-sql-inj restored during boot with the expected payload identity. No new behavioural assessment. |
+| AK continuity | Existing pinned AK name, fresh nonce and valid quote/register signatures confirmed by the existing native verifier. |
+| PCR/binding checks | Quote digest, unchanged PCR expectations and initrd-binding checks passed. |
+| Target Java | Existing Ubuntu JDK 25.0.5.1 on x86_64 executed with effective UseAVX=2 and EnableDynamicAgentLoading=false. Java 21 remained installed. |
+| Shutdown | Normal guest poweroff and successful TPM Shutdown(CLEAR), no host force-kill, empty QEMU error log, verified stopped checkpoint. |
+
+The JDK observation establishes compatibility for subsequent controlled testing.
+It does not show that the Base64 agent ran inside this protected guest or that
+its fixture's repeated runtime safety check passed there.
+
+## Host-policy verification remains blocked
+
+Fresh diagnostic evidence was checked offline using the existing trusted native
+Shirudo verifier, the unchanged policy and required initrd binding. Its overall
+verdict was **fail**, solely at the expected-register state check.
+
+The historical policy describes SQL loaded after boot. Recovery restores the
+archived SQL shield as part of the init boot set; these are different measured
+histories. Successful signatures, AK continuity and PCR/config subchecks cannot
+override that failed policy check. The independently predicted restored-at-boot
+chain was compared diagnostically but was not accepted, installed or used to
+refresh trusted references. The restricted verifier route remained inactive.
+
+An auxiliary quote tool failed while interpreting its PCR input and did not
+produce a valid verdict. That failure was retained, not counted as successful
+verification. The same immutable evidence was diagnosed with the existing native
+verifier as described above; its overall failure remains enforced.
+
+Before further qualification, the operator must separately review the independently
+derived SQL-at-boot expectation and new authenticated boot/session mapping.
+Expectations must come from trusted build/enrollment artifacts, never from
+guest-reported values or automatic policy refresh.
+
+## Lifecycle and remaining qualification
+
+For a future authorized restart, verify the retained clean disk/TPM pair and
+immutable boot inputs, use the reviewed existing-state launch and exact identity
+checks, and require a new legitimate epoch and authenticated BOOT history.
+Do not invoke the fresh-creation/enrollment path over preserved state.
+
+For shutdown, keep WSL active, request normal guest poweroff, wait for the verified
+QEMU process to exit and confirm successful TPM Shutdown(CLEAR) before treating
+the stopped disk/TPM as a restartable pair. Never simultaneously terminate QEMU
+and swtpm as routine cleanup. Unexpected identity, epoch or integrity results
+must stop recovery. Detailed environment-specific commands stay in private
+operator records. A subsequent restart was not executed in this recovery run.
+
+Protected Base64 qualification still requires:
+
+1. Explicit approval of the independently derived boot policy/session mapping.
+2. An authorized signed Base64 artifact, native identity/digest confirmation and
+   independently reviewed complete post-load history.
+3. Reviewed Base64 fixture supervision with compatible target JDK and repeated
+   effective AVX safety checks.
+4. A genuine controlled baseline/guarded JVM run with fresh verified opening and
+   closing attestations, incomplete/conflicting-evidence negative cases and SQL
+   behavioural regression checks.
+
+No Base64 signing/deployment, protected Base64 supervision, opening/closing
+assessment pair or protected coverage result was produced by recovery. Historical
+SQL qualification and unprotected Base64 results retain their original scope.
+No Maven verification was rerun for this documentation-only update; the earlier
+97-test host run is historical.
+
+## Security and publication limits
+
+This remains a host-controlled software TPM and explicitly trusted lab observer.
+Recovery does not establish hardware-rooted, hostile-guest or production security.
+The public JSON is an allowlisted observation summary, not replayable attestation
+evidence, enrollment or a replacement for native verification.
+
+Private keys, AK/EK identifiers, nonces, PCR/config/chain values, boot/process
+identities, policy files, deployment paths and raw logs/evidence are excluded.
+No runtime code, trust policy or release artifact was changed for this update.

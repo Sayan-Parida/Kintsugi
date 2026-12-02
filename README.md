@@ -60,10 +60,19 @@ The observer remains Java 21. See [contracts, safe fixture usage and local
 results](docs/JAVA-SHIELDS.md) before using the additional shield.
 The existing protected qualification supervisor remains SQL-specific.
 
-The latest protected Base64 attempt stopped at preflight on 2026-12-02:
-the preserved guest is stopped, its transient units are unavailable, and the
-fixed verifier policy remains SQL-specific. No fresh quotes or protected
-Base64 outcomes were collected. [Blockers and completed host checks](docs/validation/base64-protected-preflight-20261202.json).
+The preserved Shirudo guest was recovered on 2026-12-02 using its existing disk,
+TPM and enrollment. A new TPM reset epoch, authenticated configuration, restored
+SQL shield, pinned AK continuity and the existing JDK 25 with effective AVX=2 were
+checked. One controlled boot ended in a verified orderly shutdown and a preserved
+clean checkpoint.
+
+**Recovery is not protected Base64 qualification.** The native verifier confirmed
+signature, nonce, PCR/config and initrd-binding checks, but its overall verdict
+remains **fail**: the unchanged historical policy expects SQL loaded after boot,
+whereas recovery restores SQL in the init boot set. No reference was refreshed
+or route activated. No Base64 shield was signed/deployed or two-JVM assessment
+performed. [Recovery results and remaining gates](docs/SHIRUDO-RECOVERY.md) ·
+[Sanitized recovery summary](docs/validation/shirudo-recovery-20261202.json).
 
 ## Architecture
 

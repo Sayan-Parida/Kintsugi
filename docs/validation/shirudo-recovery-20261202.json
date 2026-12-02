@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "date": "2026-12-02",
+  "status": "PRESERVED_GUEST_RECOVERED_AND_CLEANLY_STOPPED",
+  "upstreamCommit": "39923c519f601c687a6c95aff40a3733172d5673",
+  "scope": "Recovery observation; not Kintsugi or protected Base64 qualification",
+  "preservation": {
+    "pairedSnapshotsVerified": true,
+    "originalEnrollmentPreserved": true,
+    "replacementKeysGenerated": false,
+    "tpmClearExecuted": false,
+    "manualPcrWrites": false,
+    "upstreamSourceModified": false,
+    "trustedReferencesChanged": false
+  },
+  "lifecycle": {
+    "guestBootsInCorrectedAttempt": 1,
+    "newResetEpochObserved": true,
+    "authenticatedConfigBootEventAdvanced": true,
+    "sameSignedConfigRoot": true,
+    "orderlyTpmShutdownClearObserved": true,
+    "guestAndTpmStopped": true,
+    "cleanPairedCheckpointVerified": true,
+    "subsequentRestartExecuted": false
+  },
+  "runtime": {
+    "nativeStatus": "ok",
+    "initrdBinding": true,
+    "sealedKeyrings": true,
+    "measurementChainReplay": "ok",
+    "restoredShield": "java-sql-inj",
+    "restoredSqlPayloadMatchesPreviouslySignedArtifact": true
+  },
+  "targetJava": {
+    "version": "25.0.5.1",
+    "architecture": "x86_64",
+    "effectiveUseAVX": 2,
+    "dynamicAgentLoadingEnabled": false,
+    "existingJava21Preserved": true,
+    "newJavaInstallation": false
+  },
+  "nativeEvidence": {
+    "freshDiagnosticAttestationCollected": true,
+    "pinnedAkContinuity": "ok",
+    "quoteSignature": "ok",
+    "registerSignature": "ok",
+    "nonce": "ok",
+    "quotedPcrDigest": "ok",
+    "unchangedPcrPins": "ok",
+    "configHistoryMatchesQuotedPcr": "ok",
+    "initrdBinding": "ok",
+    "overallUnchangedPolicyVerdict": "fail",
+    "soleFailedCheck": "state: register equals the expected value",
+    "reason": "Historical policy expects SQL runtime load; recovered boot restores SQL in its init set",
+    "newPolicyAccepted": false,
+    "verifierRouteActivated": false,
+    "auxiliaryQuoteTool": "PCR input interpretation failed; not counted as verified"
+  },
+  "base64Qualification": {
+    "signedOrDeployed": false,
+    "protectedSupervisorExecuted": false,
+    "coverage": "NOT_ASSESSED",
+    "openingAttestation": "NOT_COLLECTED",
+    "closingAttestation": "NOT_COLLECTED",
+    "protectedSqlRegressionRepeated": false
+  },
+  "limitations": [
+    "Software TPM and explicitly trusted lab observer",
+    "No hardware-rooted, hostile-guest or production assurance",
+    "Recovery evidence does not replace opening and closing assessment evidence"
+  ],
+  "publication": "Allowlisted observations only; raw evidence and policy remain private"
+}

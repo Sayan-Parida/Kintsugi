@@ -129,8 +129,9 @@ clearly labelled synthetic host mappings.
 artifact provenance and allowlisted outcomes. Raw identities/records remain in
 private operator logs. No private signing keys or enrollment data were accessed.
 
-Protected Base64 qualification remains open: it needs a compatible target JVM,
-an operator-signed upatch and independently reviewed digest/chain/PCR mapping,
+Protected Base64 qualification remains open. A compatible guest JDK was later
+confirmed during recovery (below); qualification still needs an operator-signed
+upatch and independently reviewed digest/chain/PCR mapping,
 fresh opening/closing attestations and controlled protected fixture supervision.
 Do not refresh measurements from target output, bypass sealed-file restrictions,
 or reprovision/reset the preserved guest to make that pass. The existing SQL
@@ -140,7 +141,8 @@ or hardware-rooted assurance is established by these local checks.
 
 ## Protected attempt stopped at preflight (2026-12-02)
 
-The requested protected-lab execution did not start.
+This historical preflight preceded the successful guest recovery below; the
+protected Base64 execution itself did not start.
 [Sanitized preflight record](validation/base64-protected-preflight-20261202.json).
 
 - No QEMU/swtpm guest was running. Preserved guest disk, TPM and enrollment
@@ -167,14 +169,32 @@ zero failures/errors/skips, including the existing SQL fixture, SQL session and
 stdout-framing regressions. Incomplete/conflicting evidence remained UNKNOWN
 in those host regression tests; this is not a protected-guest negative test.
 
-Resumption requires a reviewed preservation-only start plan for the same guest,
-confirmation of a compatible target JVM and effective UseAVX <= 2, and a concrete
-independent Base64 measurement candidate. The task authorizes the existing signing
-workflow, but it does not supply independently reviewed Base64 reference values.
-Keep the AK, boot/binding/config expectations and restricted transport boundaries
-unchanged unless a separately reviewed change is explicitly authorized. Predict
-the full expected history from trusted build/enrollment artifacts; do not fill
-policy gaps from guest measurements or refresh trusted expectations to pass.
-Then implement and run the minimal Base64 supervisor and genuine regression
-cases. The historical SQL qualification and the unprotected Base64 observations
-above remain separate records.
+## Preserved guest recovery (2026-12-02)
+
+A later approved preservation-only recovery completed one guest boot, then normal
+poweroff with a recorded successful TPM Shutdown(CLEAR). Disk/TPM snapshots and
+existing enrollment were preserved. Native init established a new reset epoch,
+advanced the authenticated configuration BOOT history and restored the unchanged
+signed SQL shield. Guest JDK 25.0.5.1 ran on x86_64 with effective UseAVX=2 and
+dynamic agent loading disabled; Java 21 was retained.
+
+Fresh diagnostic evidence confirmed the existing pinned AK, quote/register
+signatures, nonce, PCR/config consistency and initrd binding. **The unchanged
+host-policy verdict still failed** its expected-register check: the historical
+policy models a SQL load after boot, while this boot includes SQL in its init set.
+No failed verdict was converted to verified evidence and no candidate chain was
+accepted or installed. The restricted verifier route remains inactive.
+
+This removes the guest-recovery and target-JDK preflight blockers, not the
+measurement-policy or protected-supervision gates. The recovery quote is not an
+opening/closing pair for Kintsugi. No protected Base64 fixture, negative case or
+SQL behavioural regression was run. The historical SQL qualification and local
+unprotected Base64 results remain separate records.
+
+Next: independently review the SQL-at-boot policy/session mapping, then the
+signed Base64 artifact and complete post-load history before authorizing the
+minimal supervisor and genuine two-JVM qualification. Never derive trusted
+references from guest output or refresh policy automatically.
+
+[Recovery details and limitations](SHIRUDO-RECOVERY.md) ·
+[Sanitized summary](validation/shirudo-recovery-20261202.json).
