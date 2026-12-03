@@ -143,8 +143,11 @@ protected Base64 behaviour.
 
 Full host Java 21 Maven verification passed **97 tests**, with zero failures,
 errors or skips, using cached dependencies. No runtime code changed.
-The Base64 post-load acceptance, restricted activation, authenticated root checks
-and fresh boot mapping remain gates. No guest start, Base64 deployment or
-protected opening/closing assessment was performed in this preflight.
+The operator also accepted the exact Base64 post-load policy and conditionally
+authorized the existing restricted route and same-state start. Neither policy
+was installed. The required authenticated root-preflight report was unavailable;
+its actual outcome, fresh verification/boot mapping and supervisor review remain
+gates. No guest start, Base64 deployment or protected opening/closing assessment
+was performed in this preflight.
 
 [Sanitized preflight results](validation/shirudo-policy-preflight-20261204.json).

@@ -11,9 +11,9 @@
     "historicalPolicyPreserved": true,
     "sqlBootPolicyOperatorAccepted": true,
     "policyInstalled": false,
-    "base64PostLoadAcceptance": "PENDING",
-    "verifierActivation": "PENDING",
-    "authenticatedRootPreflight": "PENDING",
+    "base64PostLoadAcceptance": "OPERATOR_ACCEPTED_NOT_INSTALLED",
+    "verifierActivation": "OPERATOR_AUTHORIZED_SUBJECT_TO_PREFLIGHT",
+    "authenticatedRootPreflight": "REPORT_NOT_AVAILABLE",
     "freshBootMapping": "NOT_CREATED"
   },
   "base64Artifact": {

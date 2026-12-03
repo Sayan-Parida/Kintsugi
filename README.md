@@ -77,7 +77,7 @@ performed. [Recovery results and remaining gates](docs/SHIRUDO-RECOVERY.md) ·
 A 2026-12-04 operator preflight confirmed the signed Base64 artifact and its
 independent predicted history; full host Maven verification passed 97 tests.
 The artifact remains undeployed and protected qualification is still gated by
-policy/activation approval and fresh evidence.
+authenticated operator preflight and fresh protected verification.
 [Sanitized preflight results](docs/validation/shirudo-policy-preflight-20261204.json).
 
 ## Architecture
