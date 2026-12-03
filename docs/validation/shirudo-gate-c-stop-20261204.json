@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "date": "2026-12-04",
+  "status": "STOPPED_BEFORE_QEMU_SOCKET_PERMISSION_MISMATCH",
+  "scope": "Approved same-state Gate C startup; no protected JVM assessment",
+  "operatorPreflight": {
+    "rootChecks": "PASS",
+    "exactCurrentTransportSet": "PASS",
+    "legacyAuthorizationRetired": true,
+    "legacyGuestAndKeyFilesPreserved": true,
+    "approvedSqlBootPolicyInstalled": true,
+    "historicalPolicyBackupPreserved": true,
+    "base64PostLoadPolicyInstalled": false
+  },
+  "preservation": {
+    "cleanSnapshotAndCurrentFilesVerified": 56,
+    "immutableInputsVerified": 51,
+    "frozenBuildEntriesVerified": 11,
+    "hostBinaryPins": "PASS",
+    "guestDiskStillMatchesCheckpoint": true,
+    "consoleUnchanged": true
+  },
+  "startup": {
+    "swtpmIdentity": "PASS",
+    "unitType": "exec",
+    "unitUmask": "0077",
+    "socketRequiredMode": "0600",
+    "socketActualMode": "0770",
+    "socketParentMode": "0700",
+    "qemuStarted": false,
+    "automaticRetry": false,
+    "socketPermissionsChanged": false,
+    "stateAtStop": "swtpm active; QEMU and restricted verifier inactive"
+  },
+  "blocker": {
+    "cause": "Frozen guest control-channel arguments omit explicit socket mode; observed mode violates reviewed 0600 requirement despite unit UMask=0077.",
+    "upstreamSupportedCandidate": "Explicit mode=0600 on the existing Unix control channel, requiring lifecycle review before any restart; not applied.",
+    "action": "Stopped without relaxing the check or launching QEMU."
+  },
+  "qualification": {
+    "sqlFreshVerification": "NOT_RUN",
+    "base64SupervisorReview": "PENDING",
+    "base64Deployed": false,
+    "baselineCoverage": "NOT_ASSESSED",
+    "guardedCoverage": "NOT_ASSESSED",
+    "openingAttestation": "NOT_COLLECTED",
+    "closingAttestation": "NOT_COLLECTED",
+    "negativeEvidenceCases": "NOT_RUN",
+    "freshBootMapping": "NOT_CREATED"
+  },
+  "validation": {
+    "fullMavenThisAttempt": "NOT_RUN_AFTER_STOP",
+    "historicalHostTests": 97,
+    "historicalTestsAreFreshQualification": false,
+    "changeScope": "Documentation only"
+  },
+  "limitations": [
+    "Host-controlled software TPM and trusted lab observer; no hardware-rooted or production assurance",
+    "No new boot epoch, AK continuity verdict or runtime protection result exists for this attempt"
+  ],
+  "publication": "Sanitized allowlist only; no keys, enrollment, measurements, private paths, process identities or raw evidence"
+}

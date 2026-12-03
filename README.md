@@ -80,6 +80,14 @@ The artifact remains undeployed and protected qualification is still gated by
 authenticated operator preflight and fresh protected verification.
 [Sanitized preflight results](docs/validation/shirudo-policy-preflight-20261204.json).
 
+A later Gate C root check passed and the exact approved SQL-at-boot policy was
+installed with its historical rollback backup preserved. The same-state startup
+then **stopped before QEMU**: swtpm's control socket was 0770 rather than the
+reviewed 0600. No retry or permission relaxation occurred; the verifier stayed
+inactive. No fresh SQL/Base64 assessment or opening/closing attestation exists
+for this attempt. Protected Base64 qualification remains pending.
+[Sanitized stopped-attempt results](docs/validation/shirudo-gate-c-stop-20261204.json).
+
 ## Architecture
 
 | Maven module | Responsibility |

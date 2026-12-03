@@ -151,3 +151,45 @@ gates. No guest start, Base64 deployment or protected opening/closing assessment
 was performed in this preflight.
 
 [Sanitized preflight results](validation/shirudo-policy-preflight-20261204.json).
+
+## Gate C resume stopped before QEMU (2026-12-04)
+
+A subsequent operator root preflight passed after retiring only the explicitly
+approved legacy transport authorization. The legacy guest and its key files were
+preserved. The operator then installed the exact accepted SQL-at-boot policy,
+with a verified exclusive historical backup; the restricted verifier stayed
+inactive. Both accepted phase-policy hashes and the retained signed Base64
+artifact were rechecked independently. This supersedes the installation and
+authentication status in the earlier preflight section above.
+
+Before startup, all 56 clean checkpoint files matched the preserved guest.
+The other 51 immutable inputs, 11 frozen build entries and host executable pins
+passed. A WSL keepalive was established. The same-state swtpm launch passed the
+bounded exact executable/argv/invocation/process identity checks, but its Unix
+control socket appeared as **0770**, contrary to the reviewed **0600** requirement,
+despite the transient unit's UMask=0077. The frozen control-channel arguments
+omit an explicit socket mode. The installed swtpm documents an explicit Unix
+control-channel mode option; a reviewed mode=0600 launch is a candidate
+correction, not an operation performed here.
+
+The attempt stopped at that check. QEMU never launched; the console and guest
+disk remained unchanged. No permission was widened or rewritten, no launch was
+retried, and the verifier remained inactive. At the stop, swtpm remained running
+inside its operator-owned 0700 state directory; its private diagnostic log was
+empty. Preserve that state and the WSL keepalive until an operator reviews its
+controlled shutdown and any corrected launch. Do not rerun the startup/removal
+scripts or force-kill processes as a workaround.
+
+No new boot epoch, fresh SQL verification, authenticated boot mapping, Base64
+supervisor approval, protected baseline/guarded outcome or opening/closing
+attestation was produced. Protected negative cases and a fresh full Maven run
+were not executed after the stop; the earlier 97-test host result remains
+historical. No Java/runtime code, upstream source, enrollment, TPM/signing key
+or additional trust reference changed. The SQL policy staging was the exact
+previously authorized phase change; Base64 was not deployed.
+
+Next requires review of the socket-mode correction and safe lifecycle procedure,
+then the remaining original Gate C checks and Base64 supervisor gate. Software
+TPM/trusted-observer and production-readiness limitations are unchanged.
+
+[Sanitized stopped-attempt summary](validation/shirudo-gate-c-stop-20261204.json).
