@@ -74,6 +74,12 @@ or route activated. No Base64 shield was signed/deployed or two-JVM assessment
 performed. [Recovery results and remaining gates](docs/SHIRUDO-RECOVERY.md) ·
 [Sanitized recovery summary](docs/validation/shirudo-recovery-20261202.json).
 
+A 2026-12-04 operator preflight confirmed the signed Base64 artifact and its
+independent predicted history; full host Maven verification passed 97 tests.
+The artifact remains undeployed and protected qualification is still gated by
+policy/activation approval and fresh evidence.
+[Sanitized preflight results](docs/validation/shirudo-policy-preflight-20261204.json).
+
 ## Architecture
 
 | Maven module | Responsibility |

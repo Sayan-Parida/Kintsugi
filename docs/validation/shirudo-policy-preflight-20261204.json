@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "date": "2026-12-04",
+  "status": "SIGNED_ARTIFACT_CONFIRMED_QUALIFICATION_NOT_STARTED",
+  "scope": "Host/operator preflight; no protected JVM assessment",
+  "policyReview": {
+    "independentHostProvenanceRechecked": true,
+    "bothPredictionsReproduced": true,
+    "onlyExpectedChainChanges": true,
+    "existingAkPcrConfigPinsPreserved": true,
+    "historicalPolicyPreserved": true,
+    "sqlBootPolicyOperatorAccepted": true,
+    "policyInstalled": false,
+    "base64PostLoadAcceptance": "PENDING",
+    "verifierActivation": "PENDING",
+    "authenticatedRootPreflight": "PENDING",
+    "freshBootMapping": "NOT_CREATED"
+  },
+  "base64Artifact": {
+    "name": "java-base64",
+    "nativePayloadType": "java",
+    "nativeDirective": "load",
+    "frozenCandidateMatchesNativeInfo": true,
+    "signatureUnderExistingPinnedSigner": "PASS",
+    "postLoadPredictionMatchesFrozenCandidate": true,
+    "replacementKeysGenerated": false,
+    "deployed": false
+  },
+  "hostMavenVerification": {
+    "javaFeature": 21,
+    "command": "Maven Wrapper full offline verify with cached dependencies",
+    "tests": 97,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "protectedQualification": {
+    "started": false,
+    "sqlVerificationWithFreshEvidence": "NOT_RUN",
+    "base64Coverage": "NOT_ASSESSED",
+    "openingAttestation": "NOT_COLLECTED",
+    "closingAttestation": "NOT_COLLECTED"
+  },
+  "limitations": [
+    "Signing and prediction do not establish protected behavioural coverage",
+    "Fresh approved-policy verification and same-run opening/closing evidence are still required",
+    "Software TPM and explicitly trusted lab observer; no hardware-rooted or production assurance"
+  ],
+  "publication": "Allowlisted results only; signing keys, policy measurements, identities and raw lab records excluded"
+}

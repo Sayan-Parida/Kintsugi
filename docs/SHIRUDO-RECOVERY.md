@@ -125,3 +125,26 @@ evidence, enrollment or a replacement for native verification.
 Private keys, AK/EK identifiers, nonces, PCR/config/chain values, boot/process
 identities, policy files, deployment paths and raw logs/evidence are excluded.
 No runtime code, trust policy or release artifact was changed for this update.
+
+## Operator policy/signing preflight (2026-12-04)
+
+An independent recheck reproduced both host-artifact-derived histories and
+confirmed that only the expected-chain field differs from the historical SQL
+policy. The operator accepted the exact private SQL-at-boot candidate; it has
+not been installed. The historical policy and rollback record remain preserved.
+
+The existing authorized signer produced the Base64 artifact from the frozen,
+unchanged upstream JAR. Native artifact information matched the independently
+derived Java LOAD/name/payload identity, its CMS signature verified under the
+existing pinned signer, and a new native prediction using the signed artifact
+identity reproduced the frozen post-load candidate. No replacement keys or new
+enrollment were created. This confirms a signed artifact, not a kernel load or
+protected Base64 behaviour.
+
+Full host Java 21 Maven verification passed **97 tests**, with zero failures,
+errors or skips, using cached dependencies. No runtime code changed.
+The Base64 post-load acceptance, restricted activation, authenticated root checks
+and fresh boot mapping remain gates. No guest start, Base64 deployment or
+protected opening/closing assessment was performed in this preflight.
+
+[Sanitized preflight results](validation/shirudo-policy-preflight-20261204.json).
