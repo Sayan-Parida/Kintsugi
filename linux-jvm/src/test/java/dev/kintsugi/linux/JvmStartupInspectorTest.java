@@ -103,4 +103,32 @@ class JvmStartupInspectorTest {
         buffer.setAccessible(true);
         for (byte value : (byte[]) buffer.get(inspector)) assertEquals(0, value);
     }
+    @Test void batchSharesIdentityTimeAndClassifiesEachShieldWithoutCaching() throws Exception {
+        org.junit.jupiter.api.Assumptions.assumeTrue(System.getProperty("os.name").equals("Linux"));
+        Path sql = Path.of("/run/shirudo-java/java-sql-inj.jar");
+        Path base64 = Path.of("/run/shirudo-java/java-base64.jar");
+        var inspector = realInspector(sql);
+        var snapshot = new JvmInventory.Snapshot("boot", List.of(), 0, false);
+        var candidate = new JvmInventory.Candidate(42, 77);
+        var batch = inspector.inspectBatch(snapshot, candidate, List.of(base64, sql));
+        assertEquals(Activation.CONFLICTING_OPTIONS, batch.get(0).activation());
+        assertEquals(Activation.EXPECTED_OPTION, batch.get(1).activation());
+        assertEquals(batch.get(0).process(), batch.get(1).process());
+        assertEquals(batch.get(0).at(), batch.get(1).at());
+        java.nio.file.Files.writeString(proc.resolve("42/cmdline"), "java\\0Main");
+        var refreshed = inspector.inspectBatch(snapshot, candidate, List.of(base64, sql));
+        assertTrue(refreshed.stream().allMatch(x -> x.activation() == Activation.OPTION_ABSENT));
+    }
+
+    @Test void batchRejectsReusedDiscoveryIdentityForBothShields() throws Exception {
+        org.junit.jupiter.api.Assumptions.assumeTrue(System.getProperty("os.name").equals("Linux"));
+        Path sql = Path.of("/run/shirudo-java/java-sql-inj.jar");
+        var inspector = realInspector(sql);
+        var results = inspector.inspectBatch(new JvmInventory.Snapshot("boot", List.of(), 0, false),
+                new JvmInventory.Candidate(42, 76), List.of(sql, Path.of("/run/shirudo-java/java-base64.jar")));
+        assertTrue(results.stream().allMatch(x -> x.process() == null && x.activation() == Activation.UNKNOWN));
+        assertThrows(IllegalArgumentException.class, () -> inspector.inspectBatch(
+                new JvmInventory.Snapshot("boot", List.of(), 0, false), new JvmInventory.Candidate(42, 77), List.of()));
+    }
+
 }

@@ -358,6 +358,36 @@ installation before installing a replacement.
 The standalone asset needs no installation:
 `java -jar kintsugi-0.1.0-alpha.jar --help`.
 
+## Multi-JVM report
+
+Use a passive snapshot to compare startup observations for both supported shields:
+
+    kintsugi report
+    kintsugi report --json
+    kintsugi report --shield=java-base64 --max-jvms=64 --json
+
+Rows are ordered by numeric PID, then shield name. Terminal tables include PID,
+start ticks, identity details, startup status and actionable reason codes. JSON
+also includes complete namespace/executable/UID identity, observation time,
+selection, partial-discovery flags and a code-to-guidance map. Raw command lines
+and environment values are never emitted.
+
+Every report row has coverage UNKNOWN, host verification UNKNOWN, behaviour
+INCONCLUSIVE and freshBehaviouralProtection=false. EXPECTED_OPTION is a startup
+clue, not evidence that an agent ran or that its behaviour is protected.
+OPTION_ABSENT alone is not a qualified COVERAGE_GAP. Run assess on an authorized
+fixture with independent policy, fresh opening/closing attestations and dedicated
+pipes for a verified per-process result. Report accepts no profile or saved-result
+input and never reuses archived qualification evidence.
+
+The default is 256 JVMs; --max-jvms accepts 1–1024. Discovery gets a one-second
+budget within a five-second best-effort total budget. Incomplete visibility,
+truncation or inaccessible identities are explicit and return exit 3; exit 0
+means a complete observational snapshot, not verified protection. Exit 2 denotes
+invalid options. The reporting JVM itself can be included.
+
+[Report contract, reason codes and measurements](docs/MULTI-JVM-REPORT.md).
+
 ## Security and qualification limits
 
 Validated cases cover one fixed H2 Statement path and one fixed Base64

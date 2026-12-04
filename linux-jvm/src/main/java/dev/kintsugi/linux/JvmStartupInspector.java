@@ -42,22 +42,33 @@ public final class JvmStartupInspector {
     }
 
     public Startup inspect(JvmInventory.Snapshot inventory, JvmInventory.Candidate candidate, Path expectedAgent) {
-        if (!expectedAgent.isAbsolute()) throw new IllegalArgumentException("Agent path must be absolute");
+        return inspectBatch(inventory, candidate, java.util.List.of(expectedAgent)).getFirst();
+    }
+
+    /** One fresh, identity-bracketed procfs read for up to two shield observations; no evidence cache. */
+    public java.util.List<Startup> inspectBatch(JvmInventory.Snapshot inventory,
+            JvmInventory.Candidate candidate, java.util.List<Path> expectedAgents) {
+        var agents = java.util.List.copyOf(expectedAgents);
+        if (agents.isEmpty() || agents.size() > 2 || agents.stream().anyMatch(p -> !p.isAbsolute()))
+            throw new IllegalArgumentException("One or two absolute agent paths required");
         Identity before = null;
         try {
             before = identity(candidate.pid());
             if (!before.bootId().equals(inventory.bootId()) || before.startTicks() != candidate.startTicks()) {
-                return new Startup(null, Activation.UNKNOWN, Instant.now());
+                return java.util.Collections.nCopies(agents.size(), new Startup(null, Activation.UNKNOWN, Instant.now()));
             }
             Path base = proc.resolve(Long.toString(candidate.pid()));
             String command = read(base.resolve("cmdline"));
             String environment = read(base.resolve("environ"));
             if (!before.equals(identity(candidate.pid()))) {
-                return new Startup(null, Activation.UNKNOWN, Instant.now());
+                return java.util.Collections.nCopies(agents.size(), new Startup(null, Activation.UNKNOWN, Instant.now()));
             }
-            return new Startup(before, classify(command, environment, expectedAgent), Instant.now());
-        } catch (IOException | IllegalArgumentException | UnsupportedOperationException inaccessible) {
-            return new Startup(before, Activation.INACCESSIBLE, Instant.now());
+            var at = Instant.now();
+            var result = new java.util.ArrayList<Startup>(agents.size());
+            for (Path agent : agents) result.add(new Startup(before, classify(command, environment, agent), at));
+            return java.util.List.copyOf(result);
+        } catch (IOException | IllegalArgumentException | UnsupportedOperationException | SecurityException inaccessible) {
+            return java.util.Collections.nCopies(agents.size(), new Startup(before, Activation.INACCESSIBLE, Instant.now()));
         }
     }
 

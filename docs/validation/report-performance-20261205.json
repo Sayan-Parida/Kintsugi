@@ -1,0 +1,167 @@
+{
+  "schema": 1,
+  "date": "2026-12-05",
+  "scope": "Host-only WSL/Linux procfs reporting; no protected assessment or guest/verifier/enrollment/policy interaction",
+  "javaFeature": 21,
+  "method": {
+    "fixtureCounts": [
+      1,
+      8,
+      24
+    ],
+    "samplesPerModeAndCount": 3,
+    "freshProcessPerSample": true,
+    "reportIncludesObserverJvm": true,
+    "wall": "Python perf_counter around GNU time plus the CLI subprocess",
+    "cpu": "GNU time user+system time across JVM threads; may exceed wall time",
+    "memory": "Maximum measured per-command peak RSS; not steady-state or total workload RSS",
+    "tunedFlags": [
+      "-XX:+UseSerialGC",
+      "-Xms8m",
+      "-XX:TieredStopAtLevel=1"
+    ],
+    "flatRuntime": "Existing bundled Boot jarmode=tools extraction; no new runtime dependency"
+  },
+  "measurements": [
+    {
+      "fixtureJvms": 1,
+      "mode": "inventory-json",
+      "samples": 3,
+      "medianWallMs": 520.29,
+      "medianCpuMs": 920.0,
+      "maxPeakRssKiB": 82232,
+      "maxOutputBytes": 225,
+      "reportedJvms": null
+    },
+    {
+      "fixtureJvms": 1,
+      "mode": "report-json",
+      "samples": 3,
+      "medianWallMs": 365.54,
+      "medianCpuMs": 630.0,
+      "maxPeakRssKiB": 66456,
+      "maxOutputBytes": 2828,
+      "reportedJvms": 2
+    },
+    {
+      "fixtureJvms": 1,
+      "mode": "report-terminal",
+      "samples": 3,
+      "medianWallMs": 315.28,
+      "medianCpuMs": 590.0,
+      "maxPeakRssKiB": 64440,
+      "maxOutputBytes": 1711,
+      "reportedJvms": null
+    },
+    {
+      "fixtureJvms": 1,
+      "mode": "report-tuned-flat-json",
+      "samples": 3,
+      "medianWallMs": 215.65,
+      "medianCpuMs": 290.0,
+      "maxPeakRssKiB": 47252,
+      "maxOutputBytes": 2828,
+      "reportedJvms": 2
+    },
+    {
+      "fixtureJvms": 8,
+      "mode": "inventory-json",
+      "samples": 3,
+      "medianWallMs": 516.34,
+      "medianCpuMs": 970.0,
+      "maxPeakRssKiB": 80500,
+      "maxOutputBytes": 610,
+      "reportedJvms": null
+    },
+    {
+      "fixtureJvms": 8,
+      "mode": "report-json",
+      "samples": 3,
+      "medianWallMs": 365.73,
+      "medianCpuMs": 640.0,
+      "maxPeakRssKiB": 66008,
+      "maxOutputBytes": 9835,
+      "reportedJvms": 9
+    },
+    {
+      "fixtureJvms": 8,
+      "mode": "report-terminal",
+      "samples": 3,
+      "medianWallMs": 365.82,
+      "medianCpuMs": 610.0,
+      "maxPeakRssKiB": 63992,
+      "maxOutputBytes": 5071,
+      "reportedJvms": null
+    },
+    {
+      "fixtureJvms": 8,
+      "mode": "report-tuned-flat-json",
+      "samples": 3,
+      "medianWallMs": 215.15,
+      "medianCpuMs": 280.0,
+      "maxPeakRssKiB": 47448,
+      "maxOutputBytes": 9835,
+      "reportedJvms": 9
+    },
+    {
+      "fixtureJvms": 24,
+      "mode": "inventory-json",
+      "samples": 3,
+      "medianWallMs": 616.6,
+      "medianCpuMs": 1040.0,
+      "maxPeakRssKiB": 80548,
+      "maxOutputBytes": 1490,
+      "reportedJvms": null
+    },
+    {
+      "fixtureJvms": 24,
+      "mode": "report-json",
+      "samples": 3,
+      "medianWallMs": 416.06,
+      "medianCpuMs": 690.0,
+      "maxPeakRssKiB": 67144,
+      "maxOutputBytes": 25853,
+      "reportedJvms": 25
+    },
+    {
+      "fixtureJvms": 24,
+      "mode": "report-terminal",
+      "samples": 3,
+      "medianWallMs": 365.66,
+      "medianCpuMs": 670.0,
+      "maxPeakRssKiB": 65224,
+      "maxOutputBytes": 12752,
+      "reportedJvms": null
+    },
+    {
+      "fixtureJvms": 24,
+      "mode": "report-tuned-flat-json",
+      "samples": 3,
+      "medianWallMs": 215.12,
+      "medianCpuMs": 270.0,
+      "maxPeakRssKiB": 47324,
+      "maxOutputBytes": 25853,
+      "reportedJvms": 25
+    }
+  ],
+  "correctness": {
+    "allReportCoverageUnknown": true,
+    "noFreshBehaviourClaimed": true,
+    "actualMaxJvms8Cap": "PASS_EXIT3_TRUNCATED",
+    "partialProcfsViewsExplicit": true,
+    "observationsImportedFromQualification": false,
+    "protectedLabTouched": false
+  },
+  "verification": {
+    "maven": {
+      "tests": 115,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "distributionSmoke": "PASS",
+    "checksums": "PASS",
+    "normalReportSkipsSpringAndObjectMapper": true
+  },
+  "publication": "Aggregate measurements only; private output containing live identities and procfs metadata is excluded"
+}

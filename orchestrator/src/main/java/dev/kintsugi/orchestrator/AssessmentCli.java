@@ -22,10 +22,13 @@ final class AssessmentCli {
     private static final String HELP = """
             Kintsugi | read-only JVM shield assurance
               inventory [--json]
+              report [--shield=NAME] [--max-jvms=N] [--json]
               watch --shield=NAME [--interval-ms=N] [--json]
               verify-host --profile=FILE [--json]
               assess --pid=N --shield=NAME --digest=SHA256 [--profile=FILE] [--closing-profile=FILE] [--fixture-pipes] [--json]
             Supported Java shields: java-sql-inj, java-base64 (Base64 behavioural target: JDK 24+).
+            report defaults to both shields, 256 JVMs (1-1024), 5s best-effort budget; coverage stays UNKNOWN.
+            report exit 0 means snapshot completed, not verified protection; 3 means partial/unavailable.
             watch emits startup observations only; coverage stays UNKNOWN. Default interval 2000ms (250-3600000).
             --fixture-pipes authorizes the named test JVM only. Inherit its stdout on stdin and its stdin on FD 3.
             Exit 0 completed/verified, 1 verification failed or qualified COVERAGE_GAP/RESIDUAL_EFFECT,
@@ -45,10 +48,11 @@ final class AssessmentCli {
             String command = args[0];
             Set<String> allowed = switch (command) {
                 case "inventory" -> Set.of("json");
+                case "report" -> Set.of("json", "shield", "max-jvms");
                 case "watch" -> Set.of("json", "shield", "interval-ms");
                 case "verify-host" -> Set.of("json", "profile");
                 case "assess" -> Set.of("json", "pid", "shield", "digest", "profile", "closing-profile", "fixture-pipes");
-                default -> throw configuration("command", "Choose inventory, watch, verify-host or assess. Run --help for syntax.");
+                default -> throw configuration("command", "Choose inventory, report, watch, verify-host or assess. Run --help for syntax.");
             };
             var options = new HashMap<String,String>();
             for (int i = 1; i < args.length; i++) {
@@ -63,6 +67,23 @@ final class AssessmentCli {
                             : "Supply a nonempty value using --option=value.");
                 if (options.put(part[0], flag ? "true" : part[1]) != null)
                     throw configuration(part[0], "Supply each option only once.");
+            }
+            report.put("command", command);
+            if (command.equals("report")) {
+                List<String> shields = JvmCoverageReport.SHIELDS;
+                if (options.containsKey("shield")) {
+                    supportedShield(options.get("shield"));
+                    shields = List.of(options.get("shield"));
+                }
+                int max;
+                try { max = Integer.parseInt(options.getOrDefault("max-jvms", "256")); }
+                catch (NumberFormatException invalid) {
+                    throw configuration("max-jvms", "Supply an integer JVM limit from 1 to 1024.");
+                }
+                if (max < 1 || max > JvmCoverageReport.MAX_JVMS)
+                    throw configuration("max-jvms", "Supply an integer JVM limit from 1 to 1024.");
+                if (!linux) throw new IOException();
+                return ReportCommand.run(proc, shields, max, json, out);
             }
             if (command.equals("watch")) {
                 String shield = options.get("shield");

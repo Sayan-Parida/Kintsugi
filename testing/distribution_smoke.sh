@@ -28,6 +28,17 @@ fi
 "$java" -Dkintsugi.spring=true -jar "$dist/kintsugi-0.1.0-alpha.jar" --help > "$work/spring-help"
 cmp "$work/direct-help" "$work/spring-help"
 echo "PASS: direct entry skips Spring/Jackson for help; optional Spring entry retains CLI parity"
+set +e
+"$java" "-Xlog:class+load=info:file=$work/report-classes" -jar "$dist/kintsugi-0.1.0-alpha.jar" report --max-jvms=16 --json > "$work/direct-report"
+result=$?
+set -e
+[ "$result" -eq 0 ] || [ "$result" -eq 3 ]
+if grep -E 'org[.]springframework[.]context[.]|com[.]fasterxml[.]jackson[.]databind[.]ObjectMapper' "$work/report-classes" >/dev/null; then
+    echo "Report initialized an unnecessary framework or data-binding mapper." >&2
+    exit 1
+fi
+echo "PASS: report uses streaming JSON without Spring context or ObjectMapper"
+
 # The already bundled Boot tools can build a flat runtime without new dependencies.
 "$java" -Djarmode=tools -jar "$dist/kintsugi-0.1.0-alpha.jar" extract --destination "$work/flat with spaces"
 "$java" -XX:+UseSerialGC -Xms8m -XX:TieredStopAtLevel=1 -jar "$work/flat with spaces/kintsugi-0.1.0-alpha.jar" --help > "$work/flat-help"
@@ -59,6 +70,26 @@ check_cli() {
         echo "Unknown input leaked into configuration guidance." >&2
         exit 1
     fi
+    # Passive report may be partial for this unprivileged procfs view, never verified coverage.
+    set +e
+    "$1/bin/kintsugi" report --max-jvms=16 --json > "$work/report.json"
+    result=$?
+    set -e
+    [ "$result" -eq 0 ] || [ "$result" -eq 3 ]
+    jq -e '.command == "report" and .schema == 1 and .startupObservationOnly == true
+        and (.jvms | length <= 16)
+        and all(.jvms[].shields[]; .coverage == "UNKNOWN"
+            and .hostVerification == "UNKNOWN" and .behaviour == "INCONCLUSIVE"
+            and .freshBehaviouralProtection == false)' "$work/report.json" >/dev/null
+    [ "$(jq -r '.incomplete' "$work/report.json")" = false ] && [ "$result" -eq 0 ] ||
+        { [ "$(jq -r '.incomplete' "$work/report.json")" = true ] && [ "$result" -eq 3 ]; }
+    set +e
+    "$1/bin/kintsugi" report --shield=java-base64 --max-jvms=16 > "$work/report-table"
+    result=$?
+    set -e
+    [ "$result" -eq 0 ] || [ "$result" -eq 3 ]
+    grep -q REASON_CODES "$work/report-table"
+    grep -q 'Startup observations only' "$work/report-table"
     cmp "$bundle/licenses/Apache-2.0.txt" "$1/lib/kintsugi/licenses/Apache-2.0.txt"
 }
 sh "$bundle/install.sh"
