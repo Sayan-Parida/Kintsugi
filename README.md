@@ -49,16 +49,17 @@ not repeated for these installer and diagnostic changes.
 
 | Shield | Implemented behavioural support | Qualification |
 | --- | --- | --- |
-| `java-sql-inj` | Existing fixed H2 controls and SQL guard discriminator; legacy protocol preserved | Historical protected run above at engine 847f01c |
-| `java-base64` | Fixed Base64 controls, exact guard-vs-JDK rejection, identity/nonce/digest binding; target JDK 24+ and AVX <= 2 safety gate | Actual unchanged-agent local tests passed on JDK 25; **not protected-lab qualified** |
+| `java-sql-inj` | Existing fixed H2 controls and SQL guard discriminator; legacy protocol preserved | Historical protected run above; same-run post-Base64 regression also passed |
+| `java-base64` | Fixed Base64 controls, exact guard-vs-JDK rejection, identity/nonce/digest binding; target JDK 24+ and AVX <= 2 safety gate | **Protected A/B qualification passed** on JDK 25 with AVX=2; fixed decoder fixture scope |
 
 The validator is selected from operator intent, and the existing native
 signature/attestation and opening/closing checks remain mandatory. Unsupported
 shield names are rejected. Missing or conflicting evidence stays UNKNOWN;
 a fixture response or startup option cannot establish verified protection.
-The observer remains Java 21. See [contracts, safe fixture usage and local
-results](docs/JAVA-SHIELDS.md) before using the additional shield.
-The existing protected qualification supervisor remains SQL-specific.
+The observer build baseline remains Java 21. The protected Base64 run used JDK 25
+for fixture and CLI; SQL regressions retained Java 21. See [contracts, safe fixture
+usage and protected results](docs/JAVA-SHIELDS.md). The original standalone driver
+remains SQL-specific; the reviewed operator supervisor reuses its assessment helper.
 
 The preserved Shirudo guest was recovered on 2026-12-02 using its existing disk,
 TPM and enrollment. A new TPM reset epoch, authenticated configuration, restored
@@ -85,7 +86,7 @@ installed with its historical rollback backup preserved. The same-state startup
 then **stopped before QEMU**: swtpm's control socket was 0770 rather than the
 reviewed 0600. No retry or permission relaxation occurred; the verifier stayed
 inactive. No fresh SQL/Base64 assessment or opening/closing attestation exists
-for this attempt. Protected Base64 qualification remains pending.
+for that stopped attempt. The later protected result is recorded below.
 [Sanitized stopped-attempt results](docs/validation/shirudo-gate-c-stop-20261204.json).
 
 After explicit approval, one corrected startup succeeded with control socket
@@ -99,9 +100,12 @@ the restricted route. A fresh same-run SQL regression then produced A
 **COVERAGE_GAP / exit 1** and B **BEHAVIOR_CORROBORATED / exit 0**, both with
 verified opening/closing attestations and stable identities. Missing closing
 evidence stayed **UNKNOWN / exit 3** after 10.139 seconds. This used the preserved
-SQL-at-boot state. **Protected Base64 qualification remains pending** the reviewed
-operator load/policy-transition run; no Base64 load or post-policy install has
-occurred.
+SQL-at-boot state. The subsequent reviewed Base64 run also **passed**: A returned
+COVERAGE_GAP/1, B BEHAVIOR_CORROBORATED/0, both with fresh verified opening/closing
+attestations and stable identities. Missing/conflicting evidence stayed UNKNOWN/3;
+a tampered signature returned FAILED/1. Post-load SQL A/B regression passed.
+The exact already approved post-load policy is installed, with backups preserved.
+[Protected Base64 results, scope and remaining restart gate](docs/BASE64-QUALIFICATION.md).
 [Fresh SQL regression results](docs/validation/sql-preloaded-regression-20261204.json).
 [Sanitized corrected-start results](docs/validation/shirudo-corrected-start-20261204.json).
 
@@ -113,7 +117,7 @@ occurred.
 | `shirudo-cli` | Bounded native Shirudo calls, strict JSON parsing and operator-supplied verification policy. Shirudo performs the cryptography. |
 | `linux-jvm` | Read-only procfs inventory, process lifetime/namespace/executable identity and startup-option inspection. |
 | `orchestrator` | Direct CLI entry, optional Spring Boot orchestration, profiles, observation windows and reports; no web server or embedded agent. |
-| `assurance-fixtures` | Cooperative H2 test JVM and protocol tests. The signed upstream shield is an external input. |
+| `assurance-fixtures` | Cooperative H2 and Base64 test JVMs and protocol tests. The signed upstream shield is an external input. |
 
 Operator policy and native verification establish host-state evidence. Procfs
 and private fixture pipes establish observer-scoped process and behaviour evidence.
@@ -356,8 +360,10 @@ The standalone asset needs no installation:
 
 ## Security and qualification limits
 
-The validated case covers one fixed H2 Statement path, explicit startup-agent
-loading and one bounded interval in cooperative JVMs. The lab used a host-controlled
+Validated cases cover one fixed H2 Statement path and one fixed Base64
+standard-decoder fixture on JDK 25 with AVX=2, explicit startup-agent loading
+and bounded intervals in cooperative JVMs. AVX512 exploit efficacy and arbitrary
+decoder/workload protection remain unqualified. The lab used a host-controlled
 software TPM and explicitly trusted guest observer, with native verification in
 the operator domain. It establishes no hardware-rooted or hostile-guest assurance,
 generic JVM protection or production readiness. The direct-boot CI kernel is a

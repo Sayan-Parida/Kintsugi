@@ -311,3 +311,36 @@ transition and executes the reviewed Base64 run. No new policy reference, key,
 enrollment or VM is proposed. The foreground WSL anchor must remain open.
 
 [Sanitized genuine SQL results](validation/sql-preloaded-regression-20261204.json).
+
+## Protected Base64 and post-load SQL qualification completed (2026-12-04)
+
+The reviewed one-shot operator run completed without a VM or restricted-service
+restart. A started before the exact signed Base64 load and retained its identity.
+Fresh native verification passed the accepted post-load expectation BEFORE its
+exact policy bytes replaced the SQL phase atomically; only expect-chain changed.
+Historical and SQL-phase backups, enrollment, TPM identity and original inputs
+were preserved. No assessment window crossed the policy transition.
+
+The actual Java Base64 results were A=COVERAGE_GAP/1 and
+B=BEHAVIOR_CORROBORATED/0, with fresh VERIFIED opening/closing pairs, empty
+reasons and stable identities. Missing closing stayed UNKNOWN/3 after 10.073 s;
+conflicting intent stayed UNKNOWN/3 despite verified opening/closing evidence.
+A separate signature-only mutation returned FAILED/1 through Java verify-host,
+with the genuine original preserved. Post-load SQL A/B also produced the
+expected gap/guarded outcomes and fresh verified pairs.
+
+Independent recorded-evidence checks confirmed ten distinct positive/conflict
+nonces, approved mapping/AK/window bindings and signed epoch 3/0. Native
+before-load, post-load and final verdicts were ok. Existing enrollment/name/EK,
+boot/SSH inputs and VM/TPM/verifier process invocations remained unchanged.
+The configured policy is the exact previously accepted post-load candidate;
+no trust reference was derived or refreshed from a guest report.
+
+The VM and verifier remain active; test fixture JVMs closed. Before any FUTURE
+reboot, independently derive and review policy for BOTH persisted shields at
+boot. That history differs from this SQL-boot-plus-runtime-Base64 policy.
+No unload, reset, rollback, new key/enrollment or release was performed.
+Software-TPM/trusted-observer, fixed-fixture and AVX safety limitations remain.
+
+[Complete protected result and restart limitation](BASE64-QUALIFICATION.md) ·
+[Allowlisted result](validation/base64-protected-20261204.json).

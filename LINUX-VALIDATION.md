@@ -288,4 +288,9 @@ genuine attestations verify. Run the lab helper's offline regressions with:
 These use labelled synthetic subprocess reports and do not qualify a protected
 deployment. Base64 additionally needs the reviewed JDK/AVX fixture, native signed
 load, independently approved phase policy and opening/closing collection workflow
-in docs/JAVA-SHIELDS.md. Protected Base64 execution remains pending.
+in docs/JAVA-SHIELDS.md. The reviewed protected Base64 run has now completed:
+A=COVERAGE_GAP/1 and B=BEHAVIOR_CORROBORATED/0, both genuine opening/closing
+pairs VERIFIED; missing/conflicting evidence UNKNOWN/3; tampered signature
+FAILED/1; post-load SQL A/B passed.
+[Commands, architecture and qualification scope](docs/BASE64-QUALIFICATION.md).
+The application tests remain distinct from those genuine lab results.

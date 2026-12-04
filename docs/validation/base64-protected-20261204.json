@@ -1,0 +1,167 @@
+{
+  "schema": 1,
+  "date": "2026-12-04",
+  "status": "PROTECTED_BASE64_AND_POST_LOAD_SQL_REGRESSION_PASS",
+  "scope": "Controlled Base64 standard-decoder fixture and fixed H2 SQL regression; explicitly trusted observer/software TPM",
+  "engineSourceBaseCommit": "05846055917bf616120bd49c48ff4c5557a54289",
+  "upstreamCommit": "39923c519f601c687a6c95aff40a3733172d5673",
+  "upstreamShieldChanged": false,
+  "environment": {
+    "samePreservedGuest": true,
+    "vmRestarted": false,
+    "existingAkEnrollmentPreserved": true,
+    "existingSigningAndTransportKeysPreserved": true,
+    "base64JavaVersion": "25.0.5.1",
+    "sqlJavaFeature": 21,
+    "effectiveUseAvx": 2,
+    "dynamicAgentLoading": false,
+    "signedTpmEpoch": [
+      3,
+      0
+    ],
+    "authenticatedBootSequence": 3
+  },
+  "workflow": {
+    "baselineStartedBeforeBase64Load": true,
+    "baselineIdentityStableAcrossLoad": true,
+    "signedNativeLoadReceipt": "ok",
+    "nativeSignatureEnforcement": "UNCHANGED",
+    "onlyAcceptedExpectChainChanged": true,
+    "postLoadNativeVerificationBeforePolicyInstall": "ok",
+    "policyChangedInsideAssessmentWindow": false,
+    "restrictedServiceRestarted": false,
+    "newTrustReferencesDerivedFromGuest": false
+  },
+  "actualJavaResults": {
+    "A-consistent-result.json": {
+      "coverage": "COVERAGE_GAP",
+      "hostVerification": "VERIFIED",
+      "closingHostVerification": "VERIFIED",
+      "startup": "OPTION_ABSENT",
+      "behaviour": "BASELINE_OBSERVED",
+      "reasons": [],
+      "label": "A",
+      "case": "consistent",
+      "closingElapsedSeconds": 3.316,
+      "cliExit": 1,
+      "identityStable": true
+    },
+    "B-consistent-result.json": {
+      "coverage": "BEHAVIOR_CORROBORATED",
+      "hostVerification": "VERIFIED",
+      "closingHostVerification": "VERIFIED",
+      "startup": "EXPECTED_OPTION",
+      "behaviour": "GUARD_OBSERVED",
+      "reasons": [],
+      "label": "B",
+      "case": "consistent",
+      "closingElapsedSeconds": 2.915,
+      "cliExit": 0,
+      "identityStable": true
+    },
+    "missing-missing-result.json": {
+      "coverage": "UNKNOWN",
+      "hostVerification": "VERIFIED",
+      "closingHostVerification": "UNKNOWN",
+      "startup": "OPTION_ABSENT",
+      "behaviour": "BASELINE_OBSERVED",
+      "reasons": [
+        "closing_host_attestation_missing",
+        "closing_profile_invalid_or_missing"
+      ],
+      "label": "missing",
+      "case": "missing",
+      "closingElapsedSeconds": 10.073,
+      "cliExit": 3,
+      "identityStable": true
+    },
+    "conflict-conflicting-intent-result.json": {
+      "coverage": "UNKNOWN",
+      "hostVerification": "VERIFIED",
+      "closingHostVerification": "VERIFIED",
+      "startup": "OPTION_ABSENT",
+      "behaviour": "INCONCLUSIVE",
+      "reasons": [
+        "host_shield_conflict",
+        "behavior_evidence_missing"
+      ],
+      "label": "conflict",
+      "case": "conflicting-intent",
+      "closingElapsedSeconds": 2.919,
+      "cliExit": 3,
+      "identityStable": true
+    },
+    "sql-post": {
+      "A-consistent-result.json": {
+        "coverage": "COVERAGE_GAP",
+        "hostVerification": "VERIFIED",
+        "closingHostVerification": "VERIFIED",
+        "startup": "OPTION_ABSENT",
+        "behaviour": "BASELINE_OBSERVED",
+        "reasons": [],
+        "label": "A",
+        "case": "consistent",
+        "closingElapsedSeconds": 3.023,
+        "cliExit": 1,
+        "identityStable": true
+      },
+      "B-consistent-result.json": {
+        "coverage": "BEHAVIOR_CORROBORATED",
+        "hostVerification": "VERIFIED",
+        "closingHostVerification": "VERIFIED",
+        "startup": "EXPECTED_OPTION",
+        "behaviour": "GUARD_OBSERVED",
+        "reasons": [],
+        "label": "B",
+        "case": "consistent",
+        "closingElapsedSeconds": 2.907,
+        "cliExit": 0,
+        "identityStable": true
+      }
+    },
+    "tamperedSignature": {
+      "hostVerification": "FAILED",
+      "cliExit": 1,
+      "originalEvidencePreserved": true
+    }
+  },
+  "evidenceAudit": {
+    "positiveAssessmentPairs": 4,
+    "additionalVerifiedConflictPair": 1,
+    "distinctPositiveAndConflictNonces": 10,
+    "quoteAndRegisterSignaturesPresent": true,
+    "approvedMappingAkAndWindowBindingsConsistent": true,
+    "missingClosingFileAbsent": true,
+    "negativeMutationChangedOnlyOneSignatureBit": true,
+    "rootNativeBeforeLoad": "ok",
+    "rootNativeAfterLoad": "ok",
+    "rootNativeFinal": "ok",
+    "postLoadNativeChecks": {
+      "ok": 32,
+      "informationalNotes": 2
+    },
+    "historicalRecordsAreFreshCurrentEvidence": false
+  },
+  "verification": {
+    "mavenTests": 97,
+    "mavenFailures": 0,
+    "mavenErrors": 0,
+    "mavenSkipped": 0,
+    "repositoryHarnessTests": 8,
+    "privateSupervisorOfflineTests": 15,
+    "testReportsAreDistinctFromGenuineLabEvidence": true
+  },
+  "remaining": {
+    "currentScopedQualificationBlocker": null,
+    "futureReboot": "A persisted two-shield boot set needs independently derived and separately reviewed expectations; current policy models SQL at boot plus one runtime Base64 load",
+    "vmAndVerifierRemainActive": true,
+    "qualificationFixturesClosed": true
+  },
+  "limitations": [
+    "Host-controlled software TPM and explicitly trusted guest observer; no hardware-rooted, hostile-guest or production assurance",
+    "Base64 result covers fixed standard-decoder controls and malformed-tail shape with AVX512 disabled; no AVX512 exploit-path efficacy claim",
+    "One intended startup agent per guarded JVM; co-loaded agents, generic workloads, live attach and retirement remain unqualified",
+    "Archived quotes/results describe this completed interval and must not be reused as current evidence"
+  ],
+  "publication": "Allowlisted results only; private keys, enrollment, policy measurements, boot/process identifiers, raw evidence and lab logs excluded"
+}

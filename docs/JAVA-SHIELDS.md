@@ -8,8 +8,8 @@ were not modified.
 
 | Shield | Behaviour contract | Status |
 | --- | --- | --- |
-| java-sql-inj | Fixed H2 scalar controls; discriminator is scalar or exact SQL guard exception | Existing SQL protocol and fixture preserved. Historical protected qualification at engine 847f01c; not repeated for this change. |
-| java-base64 | Fixed standard decoder controls; 66-byte malformed tail is rejected by stock JDK or the exact upstream guard | Implemented, protocol-tested and locally exercised with the unchanged agent on JDK 25. No protected-lab qualification. |
+| java-sql-inj | Fixed H2 scalar controls; discriminator is scalar or exact SQL guard exception | Existing SQL protocol preserved; historical fresh-cohort qualification and current post-Base64 A/B regression passed. |
+| java-base64 | Fixed standard decoder controls; 66-byte malformed tail is rejected by stock JDK or the exact upstream guard | Protected A/B qualification passed with unchanged agent on JDK 25, AVX=2; fixed standard-decoder fixture scope. |
 
 ## Contract and trust boundaries
 
@@ -66,7 +66,8 @@ controls or unsupported runtime/safety metadata are inconclusive.
 ## Controlled Base64 fixture
 
 The upstream agent needs release 24+ for its Class-File API. The Kintsugi
-observer/build stays Java 21; its fixture bytecode can run on the newer target.
+build targets Java 21 bytecode. The protected Base64 run used JDK 25 for fixture
+and CLI; SQL regressions retained Java 21.
 A Java 21 baseline fixture is useful for development but cannot qualify a Base64
 session. The local agent check used a privately extracted Ubuntu JDK 25 toolchain;
 system Java and the VM were unchanged.
@@ -106,10 +107,11 @@ java -jar "$cli" assess --pid="$pid" --shield=java-base64 --digest="$approved_pa
 
 This command requires the same supervisor-owned private inherited FDs and fresh,
 independently trusted profiles described in the existing fixture guide. It is
-not a shell probe of an arbitrary JVM. The current LINUX-VALIDATION.md driver is
-SQL-specific; this change does not claim a new Base64 protected supervisor run.
+not a shell probe of an arbitrary JVM. The standalone LINUX-VALIDATION.md driver remains
+SQL-specific. The protected Base64 operator supervisor described below reuses its
+shared assessment helper and retains all existing identity/evidence checks.
 
-## Actual validation and remaining qualification
+## Historical local validation before protected qualification
 
 Full Java 21 Maven verification passed 97 tests with no failures/errors/skips.
 Tests cover preserved SQL framing/session semantics, cross-shield confusion,
@@ -129,7 +131,7 @@ clearly labelled synthetic host mappings.
 artifact provenance and allowlisted outcomes. Raw identities/records remain in
 private operator logs. No private signing keys or enrollment data were accessed.
 
-Protected Base64 qualification remains open. A compatible guest JDK was later
+At that stage, protected Base64 qualification remained open. A compatible guest JDK was later
 confirmed during recovery (below); qualification still needs an operator-signed
 upatch and independently reviewed digest/chain/PCR mapping,
 fresh opening/closing attestations and controlled protected fixture supervision.
@@ -227,7 +229,31 @@ accepted post-policy OUTSIDE assessment windows before starting B and collecting
 fresh evidence. It uses one intended agent per JVM and retains Java 21 for SQL
 regressions. No new Python application service, dependency or crypto mechanism.
 
-Protected Base64 outcomes are still NOT_RUN. The reviewed one-shot operator run
-and its privileged phase transition remain pending. A future reboot after a
-persistent Base64 load would restore a different boot set and needs separately
-reviewed independent expectations; do not refresh references from the target.
+That review preceded the completed protected run below. A future reboot after
+the persistent Base64 load restores a different boot set and still needs
+separately reviewed independent expectations; do not refresh references from
+the target.
+
+
+## Genuine protected Base64 qualification completed (2026-12-04)
+
+The actual Java engine produced A=COVERAGE_GAP/1 and
+B=BEHAVIOR_CORROBORATED/0 in the SAME controlled run, with fresh VERIFIED
+opening/closing pairs, empty reasons and stable identities. A started before
+the guarded signed load; B used only the unchanged sealed Base64 agent. The
+accepted post-policy was independently verified and installed outside assessment
+windows. No signature/attestation/identity/safety check was relaxed.
+
+Missing closing and independently conflicting intent both remained UNKNOWN/3;
+the conflict case had VERIFIED opening/closing evidence. A one-bit signature
+mutation in a separate copy returned FAILED/1 through actual Java verify-host.
+The genuine original quote was preserved. SQL A/B also passed afterward with
+the same fixed post-policy, fresh evidence and one intended agent per JVM.
+
+The completed run used JDK 25.0.5.1, effective UseAVX=2 and dynamic loading off
+for Base64. It validates healthy fixed controls and the exact guard-vs-JDK
+rejection distinction with AVX512 disabled. It is not an AVX512 exploit test or
+general Base64/JVM protection claim.
+
+[Architecture, commands, complete outcomes and limits](BASE64-QUALIFICATION.md) ·
+[Sanitized machine-readable results](validation/base64-protected-20261204.json).
