@@ -14,7 +14,7 @@ trap 'rm -rf -- "$work"' EXIT HUP INT TERM
 tar -xzf "$dist/kintsugi-0.1.0-alpha-linux.tar.gz" -C "$work"
 bundle=$work/kintsugi-0.1.0-alpha
 find "$bundle" -type f -printf '%P\n' | sort > "$work/actual"
-printf '%s\n' LICENSE NOTICE THIRD-PARTY-NOTICES.md install.sh kintsugi kintsugi.jar licenses/Apache-2.0.txt uninstall.sh | sort > "$work/expected"
+printf '%s\n' LICENSE NOTICE THIRD-PARTY-NOTICES.md QUICKSTART.md examples/operator-profile.example.json install.sh kintsugi kintsugi.jar licenses/Apache-2.0.txt uninstall.sh | sort > "$work/expected"
 cmp "$work/expected" "$work/actual"
 [ "$(find "$bundle" -type l | wc -l)" -eq 0 ]
 "$java" -jar "$dist/kintsugi-0.1.0-alpha.jar" --help > "$work/standalone-help"
@@ -56,6 +56,14 @@ expect_failure() {
     fi
 }
 check_cli() {
+    "$1/bin/kintsugi" doctor --json > "$work/doctor.json"
+    jq -e '.command == "doctor" and .trustVerified == false
+        and (.checks | length == 7)
+        and any(.checks[]; .reason == "profile_not_supplied")' "$work/doctor.json" >/dev/null
+    "$1/bin/kintsugi" doctor > "$work/doctor-text"
+    grep -q 'trust and protection remain UNKNOWN' "$work/doctor-text"
+    expect_failure "$1/bin/kintsugi" doctor --profile="$1/lib/kintsugi/examples/operator-profile.example.json" --json
+    jq -e '.error == "invalid_configuration" and .field == "profile"' "$work/refusal" >/dev/null
     "$1/bin/kintsugi" --help > "$work/help"
     grep -q 'qualified COVERAGE_GAP/RESIDUAL_EFFECT' "$work/help"
     "$1/bin/kintsugi" inventory --json > "$work/inventory.json"
@@ -90,8 +98,24 @@ check_cli() {
     [ "$result" -eq 0 ] || [ "$result" -eq 3 ]
     grep -q REASON_CODES "$work/report-table"
     grep -q 'Startup observations only' "$work/report-table"
+    set +e
+    timeout --signal=TERM 2 "$1/bin/kintsugi" watch --shield=java-sql-inj --interval-ms=250 --json > "$work/watch.jsonl"
+    result=$?
+    set -e
+    [ "$result" -eq 124 ]
+    [ -s "$work/watch.jsonl" ]
+    cmp "$bundle/QUICKSTART.md" "$1/lib/kintsugi/QUICKSTART.md"
+    cmp "$bundle/examples/operator-profile.example.json" "$1/lib/kintsugi/examples/operator-profile.example.json"
     cmp "$bundle/licenses/Apache-2.0.txt" "$1/lib/kintsugi/licenses/Apache-2.0.txt"
 }
+# Missing Java is diagnosed before any target directory exists.
+JAVA_HOME="$work/no-jdk" expect_failure sh "$bundle/install.sh" --prefix "$work/no-java-prefix"
+[ ! -e "$work/no-java-prefix" ]
+grep -q JAVA_HOME "$work/refusal"
+sh "$bundle/install.sh" --help > "$work/install-help"
+sh "$bundle/install.sh" --check > "$work/prerequisites"
+[ ! -e "$HOME/.local" ]
+grep -q 'No installation performed' "$work/prerequisites"
 sh "$bundle/install.sh"
 prefix=$HOME/.local
 check_cli "$prefix"

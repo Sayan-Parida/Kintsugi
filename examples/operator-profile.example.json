@@ -1,0 +1,28 @@
+{
+  "verifier": "/REPLACE/operator-reviewed/verifier",
+  "evidence": "/REPLACE/private/fresh-evidence.json",
+  "nonce": "REPLACE_WITH_FRESH_OPERATOR_NONCE",
+  "policy": {
+    "akName": "REPLACE_WITH_INDEPENDENTLY_ENROLLED_AK_NAME",
+    "expectedChain": "REPLACE_WITH_APPROVED_PREDICTED_CHAIN",
+    "bindPcr9": "REPLACE_WITH_APPROVED_BINDING_PCR",
+    "bindPcr11": "REPLACE_WITH_APPROVED_BINDING_PCR",
+    "configRoot": "REPLACE_WITH_APPROVED_CONFIG_ROOT",
+    "configPcr": "REPLACE_WITH_APPROVED_INTEGER",
+    "bootPcrs": {
+      "0": "REPLACE_WITH_APPROVED_BOOT_PCR"
+    }
+  },
+  "window": {
+    "issued": "REPLACE_WITH_FRESH_UTC_INSTANT",
+    "expires": "REPLACE_WITH_UTC_INSTANT_WITHIN_60_SECONDS"
+  },
+  "mapping": {
+    "bootId": "REPLACE_WITH_APPROVED_CURRENT_BOOT_ID",
+    "shield": {
+      "name": "java-sql-inj",
+      "payloadDigest": "REPLACE_WITH_APPROVED_SIGNED_PAYLOAD_DIGEST"
+    },
+    "state": "VERIFIED_PRESENT"
+  }
+}

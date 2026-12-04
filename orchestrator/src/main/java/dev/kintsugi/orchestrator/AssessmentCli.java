@@ -21,11 +21,15 @@ final class AssessmentCli {
     }
     private static final String HELP = """
             Kintsugi | read-only JVM shield assurance
+              doctor [--profile=FILE] [--shirudo-dir=ABSOLUTE_DIRECTORY] [--json]
               inventory [--json]
               report [--shield=NAME] [--max-jvms=N] [--json]
               watch --shield=NAME [--interval-ms=N] [--json]
               verify-host --profile=FILE [--json]
               assess --pid=N --shield=NAME --digest=SHA256 [--profile=FILE] [--closing-profile=FILE] [--fixture-pipes] [--json]
+            First use: doctor, inventory, report; no profile or Shirudo required for observation.
+            doctor checks local readiness only; never contacts Shirudo or executes a verifier.
+            Authorized assessments: see docs/QUICKSTART.md and LINUX-VALIDATION.md.
             Supported Java shields: java-sql-inj, java-base64 (Base64 behavioural target: JDK 24+).
             report defaults to both shields, 256 JVMs (1-1024), 5s best-effort budget; coverage stays UNKNOWN.
             report exit 0 means snapshot completed, not verified protection; 3 means partial/unavailable.
@@ -43,16 +47,17 @@ final class AssessmentCli {
         boolean json = Arrays.asList(args).contains("--json");
         if (args.length == 0 || Arrays.asList(args).contains("--help")) { out.print(HELP); return 0; }
         var report = new LinkedHashMap<String,Object>();
-        int exit;
+        int exit = 3;
         try {
             String command = args[0];
             Set<String> allowed = switch (command) {
                 case "inventory" -> Set.of("json");
+                case "doctor" -> Set.of("json", "profile", "shirudo-dir");
                 case "report" -> Set.of("json", "shield", "max-jvms");
                 case "watch" -> Set.of("json", "shield", "interval-ms");
                 case "verify-host" -> Set.of("json", "profile");
                 case "assess" -> Set.of("json", "pid", "shield", "digest", "profile", "closing-profile", "fixture-pipes");
-                default -> throw configuration("command", "Choose inventory, report, watch, verify-host or assess. Run --help for syntax.");
+                default -> throw configuration("command", "Choose doctor, inventory, report, watch, verify-host or assess. Run --help for syntax.");
             };
             var options = new HashMap<String,String>();
             for (int i = 1; i < args.length; i++) {
@@ -108,13 +113,28 @@ final class AssessmentCli {
                 } catch (AccessDeniedException | SecurityException denied) {
                     throw configuration("profile", "Check permission to read the operator profile. Keep its contents private.");
                 } catch (IOException | RuntimeException invalid) {
-                    throw configuration("profile", "Supply a readable, valid operator JSON profile with complete policy, nonce and window fields. See LINUX-VALIDATION.md.");
+                    throw configuration("profile", "Supply a readable, valid operator JSON profile with complete policy, nonce and window fields. Start with docs/QUICKSTART.md; use the profile schema in examples/operator-profile.example.json and LINUX-VALIDATION.md.");
                 }
             }
-            if ((command.equals("verify-host") || options.containsKey("fixture-pipes")) && profile == null)
+            if (command.equals("doctor")) {
+                Path directory;
+                try { directory = Path.of(options.getOrDefault("shirudo-dir", "/run/shirudo-java")); }
+                catch (InvalidPathException invalid) {
+                    throw configuration("shirudo-dir", "Supply an absolute local directory path.");
+                }
+                if (!directory.isAbsolute())
+                    throw configuration("shirudo-dir", "Supply an absolute local directory path.");
+                var diagnosis = DoctorCommand.inspect(proc, linux, directory, profile);
+                report.put("schema", 1);
+                report.put("trustVerified", false);
+                report.put("checks", diagnosis);
+                exit = diagnosis.stream().anyMatch(c -> c.status().equals("ERROR")) ? 3 : 0;
+            } else if ((command.equals("verify-host") || options.containsKey("fixture-pipes")) && profile == null)
                 throw configuration("profile", "Supply --profile=FILE for verify-host or --fixture-pipes. Use independently approved operator policy.");
             report.put("command", command);
-            if (command.equals("assess")) {
+            if (command.equals("doctor")) {
+                // Local readiness was collected above; no verification or inventory is run.
+            } else if (command.equals("assess")) {
                 for (String required : List.of("pid", "shield", "digest")) {
                     if (!options.containsKey(required))
                         throw configuration(required, "Supply --pid=N, --shield=NAME and --digest=SHA256 for assess.");
@@ -166,14 +186,20 @@ final class AssessmentCli {
         }
         try {
             if (json) out.println(Json.MAPPER.writeValueAsString(report));
-            else report.forEach((key,value) -> {
+            else if ("doctor".equals(report.get("command")) && report.containsKey("checks")) {
+                out.println("Local readiness only; trust and protection remain UNKNOWN.");
+                for (var check : (List<?>) report.get("checks")) {
+                    var c = (DoctorCommand.Check) check;
+                    out.printf("%-26s %-14s %s: %s%n", c.name(), c.status(), c.reason(), c.guidance());
+                }
+            } else report.forEach((key,value) -> {
                 if (key.equals("jvms") && value instanceof List<?> rows) {
                     out.printf("Visible JVMs (%d)%n", rows.size());
                     for (var row : rows) out.println("  " + row);
                 } else out.printf("%s = %s%n", key, value);
             });
         } catch (IOException failure) { return 3; }
-        return exit;
+        return out.checkError() ? 3 : exit;
     }
 
     private static void supportedShield(String name) {

@@ -4,6 +4,27 @@ Read-only, per-JVM coverage assessment for Shirudo Java shields.
 **v0.1.0-alpha** is an experimental Java 21 CLI. A complete fresh-guest
 qualification passed; production readiness has not been established.
 
+## Start here
+
+[Concise Linux quickstart](docs/QUICKSTART.md): install without sudo, run
+doctor, inventory, report and watch, then follow the operator workflow for
+authorized assessment. Observation needs neither Shirudo nor a trust profile.
+
+    sh install.sh --check
+    sh install.sh
+    export PATH="$HOME/.local/bin:$PATH"
+    kintsugi doctor
+    kintsugi report
+
+Run the installer commands inside the verified extracted distribution bundle.
+Doctor is local and read-only: it never contacts the guest or executes a
+verifier. Local readiness is not verified protection. A safe, deliberately
+invalid [profile template](examples/operator-profile.example.json) contains
+no credentials or trusted measurement values.
+
+Host-only onboarding verification passed **123 tests**, distribution smoke and
+clean HOME/environment lifecycle checks. [Results and limitations](docs/validation/onboarding-20261205.md).
+
 ## The R24 coverage problem
 
 Shirudo can authenticate a signed Java shield installed on a host while a JVM
@@ -149,9 +170,11 @@ sha256sum -c SHA256SUMS
 tar -xzf kintsugi-0.1.0-alpha-linux.tar.gz
 cd kintsugi-0.1.0-alpha
 export JAVA_HOME=/absolute/path/to/jdk-21
+sh install.sh --check
 sh install.sh
 export PATH="$HOME/.local/bin:$PATH"
 kintsugi --help
+kintsugi doctor
 kintsugi inventory --json
 ```
 
@@ -180,6 +203,7 @@ java -jar "$jar" --help
 java -jar "$jar" inventory --json
 sh distribution/package.sh
 sh testing/distribution_smoke.sh
+sh testing/onboarding_smoke.sh
 ```
 
 Release assets appear in `target/dist`. See [release notes](RELEASE-NOTES.md)
