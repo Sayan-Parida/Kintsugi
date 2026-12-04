@@ -37,7 +37,7 @@ if [ -n "${JAVA_HOME:-}" ]; then java=$JAVA_HOME/bin/java; else java=$(command -
 version=$("$java" -version 2>&1) || fail "Cannot execute Java."
 case "$version" in *'version "21.'*|*'version "21"'*) ;; *) fail "Java 21 is required. Install a JDK 21 separately and set JAVA_HOME to its directory." ;; esac
 src=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-for file in kintsugi kintsugi.jar uninstall.sh LICENSE NOTICE THIRD-PARTY-NOTICES.md licenses/Apache-2.0.txt QUICKSTART.md examples/operator-profile.example.json; do
+for file in kintsugi kintsugi.jar uninstall.sh LICENSE NOTICE THIRD-PARTY-NOTICES.md licenses/Apache-2.0.txt QUICKSTART.md RELEASE-NOTES.md CHANGELOG.md examples/operator-profile.example.json; do
     [ -f "$src/$file" ] || fail "Incomplete bundle: missing $file"
 done
 if [ "$check_only" = true ]; then
@@ -58,6 +58,7 @@ done
 stage=$(mktemp -d "$prefix/lib/.kintsugi-install.XXXXXX")
 cleanup() {
     rm -f -- "$stage/kintsugi" "$stage/kintsugi.jar" "$stage/uninstall.sh" "$stage/LICENSE" "$stage/NOTICE" "$stage/THIRD-PARTY-NOTICES.md" "$stage/INSTALLATION" "$stage/LAUNCHER.sha256"
+    rm -f -- "$stage/RELEASE-NOTES.md" "$stage/CHANGELOG.md"
     rm -f -- "$stage/QUICKSTART.md" "$stage/examples/operator-profile.example.json"
     rmdir -- "$stage/examples" 2>/dev/null || :
     rm -f -- "$stage/licenses/Apache-2.0.txt"
@@ -66,12 +67,12 @@ cleanup() {
 }
 trap cleanup EXIT HUP INT TERM
 cp -- "$src/kintsugi" "$src/kintsugi.jar" "$src/uninstall.sh" "$src/LICENSE" "$src/NOTICE" "$src/THIRD-PARTY-NOTICES.md" "$stage/"
-cp -- "$src/QUICKSTART.md" "$stage/"
+cp -- "$src/QUICKSTART.md" "$src/RELEASE-NOTES.md" "$src/CHANGELOG.md" "$stage/"
 mkdir "$stage/examples"
 cp -- "$src/examples/operator-profile.example.json" "$stage/examples/"
 mkdir "$stage/licenses"
 cp -- "$src/licenses/Apache-2.0.txt" "$stage/licenses/"
-printf '%s\n' 'kintsugi-0.1.0-alpha' > "$stage/INSTALLATION"
+printf '%s\n' 'kintsugi-0.2.0-alpha' > "$stage/INSTALLATION"
 chmod 755 "$stage/kintsugi" "$stage/uninstall.sh"
 # Store the original digest separately from both hard-linked launcher paths.
 launcher_hash=$(sha256sum < "$stage/kintsugi")
@@ -83,6 +84,6 @@ trap - EXIT HUP INT TERM
 # A hard link atomically fails if another process creates the launcher first.
 ln -- "$prefix/lib/kintsugi/kintsugi" "$prefix/bin/kintsugi"
 chmod 755 "$prefix/bin/kintsugi"
-printf 'Installed 0.1.0-alpha in %s\nAdd %s/bin to PATH.\n' "$prefix" "$prefix"
+printf 'Installed 0.2.0-alpha in %s\nAdd %s/bin to PATH.\n' "$prefix" "$prefix"
 printf 'First use (no profile required):\n  "%s/bin/kintsugi" doctor\n  "%s/bin/kintsugi" report\nNo shell files or privileged settings were changed.\n' "$prefix" "$prefix"
 printf 'Quickstart: %s/lib/kintsugi/QUICKSTART.md\nRemoval: sh "%s/lib/kintsugi/uninstall.sh" --prefix "%s"\n' "$prefix" "$prefix" "$prefix"

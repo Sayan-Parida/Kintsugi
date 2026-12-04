@@ -172,10 +172,18 @@ verbose "Couldn't find MAVEN_HOME, downloading and installing it ..."
 verbose "Downloading from: $distributionUrl"
 verbose "Downloading to: $TMP_DOWNLOAD_DIR/$distributionUrlName"
 
-# select .zip or .tar.gz
+# A pinned ZIP must remain the exact checksum-verified artifact even without unzip.
+# Kintsugi: use the already-required JDK jar tool instead of changing archive format.
+__MVNW_JAR=''
 if ! command -v unzip >/dev/null; then
-  distributionUrl="${distributionUrl%.zip}.tar.gz"
-  distributionUrlName="${distributionUrl##*/}"
+  if [ -n "${distributionSha256Sum-}" ]; then
+    if [ -n "${JAVA_HOME-}" ]; then __MVNW_JAR="$JAVA_HOME/bin/jar"
+    else __MVNW_JAR=$(command -v jar) || die "A JDK jar tool or unzip is required for the checksum-pinned Maven ZIP."; fi
+    [ -x "$__MVNW_JAR" ] || die "Select a JDK with JAVA_HOME or install unzip; do not disable checksum validation."
+  else
+    distributionUrl="${distributionUrl%.zip}.tar.gz"
+    distributionUrlName="${distributionUrl##*/}"
+  fi
 fi
 
 # verbose opt
@@ -249,6 +257,10 @@ fi
 # unzip and move
 if command -v unzip >/dev/null; then
   unzip ${__MVNW_QUIET_UNZIP:+"$__MVNW_QUIET_UNZIP"} "$TMP_DOWNLOAD_DIR/$distributionUrlName" -d "$TMP_DOWNLOAD_DIR" || die "failed to unzip"
+elif [ -n "$__MVNW_JAR" ]; then
+  (cd "$TMP_DOWNLOAD_DIR" && "$__MVNW_JAR" xf "$distributionUrlName") || die "failed to extract verified Maven ZIP with JDK jar"
+  # jar does not restore ZIP Unix execute bits.
+  chmod u+x "$TMP_DOWNLOAD_DIR/$distributionUrlNameMain/bin/mvn" "$TMP_DOWNLOAD_DIR/$distributionUrlNameMain/bin/mvnDebug"
 else
   tar xzf${__MVNW_QUIET_TAR:+"$__MVNW_QUIET_TAR"} "$TMP_DOWNLOAD_DIR/$distributionUrlName" -C "$TMP_DOWNLOAD_DIR" || die "failed to untar"
 fi

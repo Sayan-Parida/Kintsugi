@@ -7,6 +7,11 @@ existing Python qualification harness, tests and public security claims were
 reviewed. No protected guest, verifier, enrollment, private lab record or trust
 policy was accessed or modified. No release was published.
 
+Subsequent v0.2.0-alpha release preparation pins and tests the Maven ZIP download
+checksum, addressing the bootstrap-checksum limitation recorded below.
+The existing-cache and other trust limitations remain.
+See [release preparation](validation/release-v0.2.0-alpha.md).
+
 ## Confirmed findings and resolutions
 
 Severity reflects the implemented cooperative/local CLI threat model. No

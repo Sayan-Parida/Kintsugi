@@ -12,8 +12,8 @@ release publication. Downloading a checksum beside a file does not independently
 authenticate its publisher. Verify the trusted SHA256SUMS before extracting:
 
     sha256sum -c SHA256SUMS
-    tar -xzf kintsugi-0.1.0-alpha-linux.tar.gz
-    cd kintsugi-0.1.0-alpha
+    tar -xzf kintsugi-0.2.0-alpha-linux.tar.gz
+    cd kintsugi-0.2.0-alpha
     sh install.sh --check
     sh install.sh
     export PATH="$HOME/.local/bin:$PATH"

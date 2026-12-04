@@ -26,7 +26,7 @@ for directory in "$prefix/bin" "$prefix/lib" "$prefix/lib/kintsugi" "$prefix/lib
 done
 app=$prefix/lib/kintsugi
 [ ! -L "$app" ] && [ -f "$app/INSTALLATION" ] || fail "No recognized installation at this prefix."
-[ "$(cat "$app/INSTALLATION")" = kintsugi-0.1.0-alpha ] || fail "Unknown installation marker."
+[ "$(cat "$app/INSTALLATION")" = kintsugi-0.2.0-alpha ] || fail "Unknown installation marker."
 command -v sha256sum >/dev/null || fail "Required utility is unavailable: sha256sum"
 reference=$app/LAUNCHER.sha256
 [ ! -L "$reference" ] && [ -f "$reference" ] && [ -r "$reference" ] ||
@@ -48,6 +48,7 @@ if [ -e "$prefix/bin/kintsugi" ] || [ -L "$prefix/bin/kintsugi" ]; then
 fi
 # Only named installation files are removed. User configuration and evidence are retained.
 rm -f -- "$app/kintsugi.jar" "$app/kintsugi" "$app/LICENSE" "$app/NOTICE" "$app/THIRD-PARTY-NOTICES.md" "$app/INSTALLATION" "$app/uninstall.sh" "$app/LAUNCHER.sha256"
+rm -f -- "$app/RELEASE-NOTES.md" "$app/CHANGELOG.md"
 rm -f -- "$app/QUICKSTART.md" "$app/examples/operator-profile.example.json"
 rmdir -- "$app/examples" 2>/dev/null || :
 rm -f -- "$app/licenses/Apache-2.0.txt"

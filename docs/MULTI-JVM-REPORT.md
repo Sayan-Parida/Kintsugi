@@ -1,5 +1,9 @@
 # Multi-JVM coverage report
 
+Command examples below use current v0.2.0-alpha artifact names. Recorded
+measurements describe their original development builds and are not new
+benchmarks or a reproducibility claim for the release binary.
+
 Report is a one-shot read-only view of JVM startup evidence in the observer's
 procfs namespace. It supports java-sql-inj and java-base64 without a new
 dependency, database, daemon, JVM attach operation or application probe.
@@ -143,8 +147,8 @@ The inventory baseline still uses its existing data-binding path; these are
 observed command costs, not an equal-work algorithm comparison. The tuned mode
 uses the already supported extracted flat runtime and flags:
 
-    java -Djarmode=tools -jar target/dist/kintsugi-0.1.0-alpha.jar extract --destination /private/flat
-    java -XX:+UseSerialGC -Xms8m -XX:TieredStopAtLevel=1 -jar /private/flat/kintsugi-0.1.0-alpha.jar report --json
+    java -Djarmode=tools -jar target/dist/kintsugi-0.2.0-alpha.jar extract --destination /private/flat
+    java -XX:+UseSerialGC -Xms8m -XX:TieredStopAtLevel=1 -jar /private/flat/kintsugi-0.2.0-alpha.jar report --json
 
 Defaults were not changed. Serial GC/C1 can trade throughput/latency in other
 workloads; these measurements describe one-shot reporting only. There is no

@@ -3,6 +3,9 @@
 The Maven Wrapper 3.3.2 scripts (`mvnw`, `mvnw.cmd`) and wrapper configuration
 retain their original Apache Software Foundation headers. The applicable
 [Apache-2.0 license](licenses/Apache-2.0.txt) and upstream [NOTICE](NOTICE) are included.
+Kintsugi adjusts the POSIX wrapper only to extract a checksum-pinned ZIP with
+the existing JDK jar tool when unzip is absent; the verified archive format never
+silently changes. Original license headers remain intact.
 Source provenance is [Apache Maven Wrapper 3.3.2](https://github.com/apache/maven-wrapper/tree/maven-wrapper-3.3.2).
 
 Shirudo is an external upstream project. Its shields and source checkout are

@@ -1,5 +1,10 @@
 # Protected Linux validation
 
+Current example artifact names use v0.2.0-alpha. Historical protected results
+retain their recorded engine commits and artifact digests; these instructions
+do not qualify the current release binary. Executing the protected procedure
+requires separate operator authorization. Release preparation never runs it.
+
 The complete fresh-cohort procedure passed on 2026-11-27 using Java engine commit
 847f01c and the unchanged upstream shield. A and B were assessed in the same
 controlled run with genuine opening/closing evidence verified in the operator
@@ -52,8 +57,8 @@ Build and transfer the Kintsugi application and fixture, preserving their digest
 
 ```sh
 sh ./mvnw verify
-sha256sum orchestrator/target/orchestrator-0.1.0-alpha.jar
-sha256sum assurance-fixtures/target/assurance-fixtures-0.1.0-alpha.jar
+sha256sum orchestrator/target/orchestrator-0.2.0-alpha.jar
+sha256sum assurance-fixtures/target/assurance-fixtures-0.2.0-alpha.jar
 ```
 
 Create a private operator template using the existing profile contract. Every
@@ -113,8 +118,8 @@ chmod 700 testing/collect_profile.py /secure/operator/deploy-shield
 export KINTSUGI_PROFILE_TEMPLATE=/secure/operator/profile-template.json
 python3 testing/linux_validation.py \
   --java=/absolute/jdk21/bin/java \
-  --cli=/absolute/orchestrator-0.1.0-alpha.jar \
-  --fixture=/absolute/assurance-fixtures-0.1.0-alpha.jar \
+  --cli=/absolute/orchestrator-0.2.0-alpha.jar \
+  --fixture=/absolute/assurance-fixtures-0.2.0-alpha.jar \
   --digest=<approved-lowercase-payload-digest> \
   --provider="$(pwd)/testing/collect_profile.py" \
   --deploy=/secure/operator/deploy-shield

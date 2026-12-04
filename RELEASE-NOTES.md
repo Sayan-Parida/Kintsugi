@@ -1,64 +1,59 @@
-# Kintsugi v0.1.0-alpha
+# Kintsugi v0.2.0-alpha
 
-Experimental Linux / Java 21 CLI for per-JVM Shirudo shield coverage assessment.
+First public prerelease of the experimental Linux / Java 21 CLI for per-JVM
+Shirudo Java shield observations and authorized cooperative assessments.
+**Not production-ready.**
 
-- Explains and measures the R24 gap between an installed Java shield and its
-  effect in individual JVMs.
-- Correlates native operator-domain TPM verification, procfs identity/startup
-  observations and nonce-bound cooperative fixture behaviour.
-- Complete same-run qualification at engine `847f01c`: A `COVERAGE_GAP` / exit 1;
-  B `BEHAVIOR_CORROBORATED` / exit 0. Both opening/closing attestations verified,
-  identities stayed stable and reason lists were empty.
-- Missing closing evidence failed closed as `UNKNOWN` / exit 3 after 10.085s.
-- Recorded qualification verification: 62 passing tests.
-- Post-acceptance local Maven verification: 68 passing tests, no failures,
-  errors or skips, including six new configuration/help regressions.
-- Removal now checks both launcher paths against a separately stored original
-  SHA-256 reference; in-place edits, replacements and invalid references fail
-  before deletion. The owner/root can still rewrite this local reference.
-- Configuration errors provide fixed field-specific guidance without echoing
-  supplied paths, unknown options, policy values or parser exceptions.
-- CLI help documents exit 1 for qualified COVERAGE_GAP/RESIDUAL_EFFECT as well
-  as verification failure.
-- Linux installation, standalone/installed CLI and removal passed for default
-  and custom prefixes (including spaces); duplicate/changed-launcher/unsafe-prefix
-  refusals and preservation of unrelated files also passed.
-- Includes the narrowly bounded fix for the unchanged SQL agent's premain stdout
-  banner, with strict negative framing regressions.
+- inventory, multi-JVM report, change-only watch and read-only doctor with
+  terminal/JSON output, bounded retained state and actionable reason codes.
+- SQL and Base64 fixture validation. Startup observations always remain UNKNOWN
+  without independent fresh host and behavioural evidence.
+- Direct Java startup with optional Spring Boot compatibility.
+- User-local installation/removal, prerequisite checking, independent integrity
+  references, safe invalid-by-design profile template and bundled quickstart.
+- Audited input bounds, process/session identity, nonce admission, linked-path
+  removal protection and updated build dependencies. Maven 3.10.2 ZIP checksum
+  pinned; absence of unzip uses the existing JDK jar tool on those exact bytes.
+
+## Evidence and limits
+
+Genuine earlier protected runs are preserved: SQL engine 847f01c and the
+2026-12-04 Base64/post-load SQL run at engine source base
+05846055917bf616120bd49c48ff4c5557a54289. In each controlled same-run pair,
+baseline A was COVERAGE_GAP / 1 and guarded B BEHAVIOR_CORROBORATED / 0, with
+fresh opening/closing verification. Missing/conflicting evidence stayed UNKNOWN;
+a tampered signature failed. These are historical engine results, **not a new
+qualification of the v0.2.0-alpha binary**. Release tests are host-only.
+
+The lab used a trusted observer and software TPM. Generic workloads, hostile
+guests/JVMs, hardware-rooted production assurance, multiple co-loaded agents,
+AVX512 exploit efficacy, live attach and retirement/reversal are not established.
+Base64 targets require JDK 24+ and the reviewed AVX <= 2 lane. Operators still
+own approved policy, transport provenance, nonce entropy/uniqueness and evidence
+freshness. Private keys, enrollment, measurements and raw lab evidence are absent.
 
 ## Assets and installation
 
-Upload the locally prepared `kintsugi-0.1.0-alpha-linux.tar.gz`,
-`kintsugi-0.1.0-alpha.jar`, `RELEASE-NOTES.md` and `SHA256SUMS` together.
-Run `sha256sum -c SHA256SUMS`, extract the archive and run `sh install.sh`.
-Java 21 must already be installed. Installation is user-local, supports an
-absolute custom prefix and refuses an existing installation.
-Removal uses the included `uninstall.sh` with the same prefix and preserves
-operator profiles, evidence and unrelated files.
+- kintsugi-0.2.0-alpha-linux.tar.gz — Linux installer, launcher, CLI JAR, quickstart,
+  changelog, these notes, invalid profile template and licenses.
+- kintsugi-0.2.0-alpha.jar — standalone executable JAR.
+- RELEASE-NOTES.md.
+- SHA256SUMS.
 
-The protected qualification above is the historical engine `847f01c` result.
-Installer and diagnostic changes were checked locally; no protected qualification
-was repeated and no lab enrollment or trust reference changed.
+Verify the trusted SHA256SUMS, extract the Linux bundle, then run:
 
-## Scope
+    sh install.sh --check
+    sh install.sh
+    export PATH="$HOME/.local/bin:$PATH"
+    kintsugi doctor
+    kintsugi report
 
-Validated only in a controlled software-TPM lab with a trusted observer, one fixed
-H2 path and explicit startup agent. Hardware-rooted/hostile-guest assurance,
-production readiness, generic JVM coverage, systemd propagation, live attach
-and retirement/reversal are not established. Java, Shirudo, shields and enrollment
-policy are external inputs. No signing keys or raw lab records are distributed.
+Java 21 must be installed separately. No sudo is required. Existing development
+installs must first be removed with their own uninstaller. Removal uses
+sh "$HOME/.local/lib/kintsugi/uninstall.sh"; user evidence/configuration survives.
+Checksums detect byte changes; they do not independently authenticate a publisher.
 
-See `LINUX-VALIDATION.md` and the sanitized qualification results in the source
-repository. Checksums detect changed bytes and do not replace trusted publication.
-
-## Manual publication checklist
-
-1. Use the verified release-preparation commit on `main` for tag
-   `v0.1.0-alpha`; record the exact commit when publishing.
-2. Build locally with Java 21: `sh ./mvnw verify`, then
-   `sh distribution/package.sh` and `sh testing/distribution_smoke.sh`.
-3. From `target/dist`, verify `sha256sum -c SHA256SUMS` and upload exactly the
-   four assets above to a manual GitHub prerelease. Paste these notes.
-4. Keep private evidence and operator configuration outside the publication.
-
-No GitHub release or tag is created by the local packaging scripts.
+See README.md, CHANGELOG.md and docs/validation/release-v0.2.0-alpha.md in the
+source repository for provenance, local verification results and limitations.
+docs/RELEASING.md contains the exact manual publication procedure.
+This preparation does not create a tag or GitHub release.

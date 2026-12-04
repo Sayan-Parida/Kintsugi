@@ -8,11 +8,11 @@ java_home=$JAVA_HOME
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT HUP INT TERM
 (cd "$dist" && sha256sum -c SHA256SUMS)
-tar -xzf "$dist/kintsugi-0.1.0-alpha-linux.tar.gz" -C "$work"
+tar -xzf "$dist/kintsugi-0.2.0-alpha-linux.tar.gz" -C "$work"
 mkdir "$work/fresh home"
 # Clear inherited tool options, profiles, credentials and runtime configuration.
 env -i HOME="$work/fresh home" JAVA_HOME="$java_home" PATH=/usr/bin:/bin \
-    BUNDLE="$work/kintsugi-0.1.0-alpha" sh -eu <<'CLEAN'
+    BUNDLE="$work/kintsugi-0.2.0-alpha" sh -eu <<'CLEAN'
 sh "$BUNDLE/install.sh" --check
 [ ! -e "$HOME/.local" ]
 sh "$BUNDLE/install.sh"
@@ -51,6 +51,42 @@ kintsugi doctor --profile="$HOME/.local/lib/kintsugi/examples/operator-profile.e
 code=$?
 set -e
 [ "$code" -eq 2 ]
+# Packaged README/quickstart passive variants; never contact a verifier.
+kintsugi doctor > "$HOME/doctor-terminal"
+kintsugi doctor --shirudo-dir="$HOME/no-shields" --json > "$HOME/doctor-directory"
+jq -e '.trustVerified == false' "$HOME/doctor-directory" >/dev/null
+for options in '' '--json' '--shield=java-base64 --max-jvms=64 --json'; do
+    set +e
+    # Options are fixed test literals, intentionally split into separate CLI tokens.
+    kintsugi report $options > "$HOME/report-variant"
+    code=$?
+    set -e
+    [ "$code" -eq 0 ] || [ "$code" -eq 3 ]
+done
+for shield in java-sql-inj java-base64; do
+    set +e
+    timeout --signal=TERM 2 kintsugi watch --shield="$shield" --interval-ms=2000 > "$HOME/watch-terminal"
+    code=$?
+    set -e
+    [ "$code" -eq 124 ]
+    grep -q 'coverage=UNKNOWN' "$HOME/watch-terminal"
+done
+# Authorized examples: configuration/fail-closed syntax checks only, no approved
+# profile/evidence route exists in this clean environment.
+set +e
+kintsugi verify-host --profile="$HOME/missing-opening.json" --json > "$HOME/verify-profile"
+code=$?
+set -e
+[ "$code" -eq 2 ]
+jq -e '.field == "profile"' "$HOME/verify-profile" >/dev/null
+set +e
+kintsugi assess --pid=2147483647 --shield=java-base64 --digest=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \
+    --profile="$HOME/.local/lib/kintsugi/examples/operator-profile.example.json" \
+    --closing-profile="$HOME/missing-closing.json" --fixture-pipes --json > "$HOME/assess-fixture"
+code=$?
+set -e
+[ "$code" -eq 2 ]
+jq -e '.field == "profile"' "$HOME/assess-fixture" >/dev/null
 printf 'retain private operator evidence\n' > "$HOME/evidence"
 sh "$HOME/.local/lib/kintsugi/uninstall.sh"
 [ ! -e "$HOME/.local/bin/kintsugi" ]

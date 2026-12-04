@@ -87,7 +87,7 @@ unchanged. Launch the new fixture explicitly in an operator-owned test process:
 ```sh
 export JAVA_HOME=/absolute/path/to/jdk-21
 sh ./mvnw -B --no-transfer-progress verify
-fixture=assurance-fixtures/target/assurance-fixtures-0.1.0-alpha.jar
+fixture=assurance-fixtures/target/assurance-fixtures-0.2.0-alpha.jar
 java24=/absolute/path/to/jdk-24-or-newer/bin/java
 "$java24" -XX:UseAVX=2 -XX:-EnableDynamicAgentLoading -cp "$fixture" dev.kintsugi.fixtures.Base64ShieldFixture baseline
 # With an already built, unchanged upstream agent: local unprotected test only

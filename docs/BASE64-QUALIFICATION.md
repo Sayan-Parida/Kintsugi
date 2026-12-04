@@ -97,8 +97,8 @@ The operator used the reviewed one-shot laboratory controller with sudo.
 Its environment-specific command and private sources are deliberately excluded
 from public documentation. The underlying application commands were:
 
-    java -jar orchestrator-0.1.0-alpha.jar verify-host --profile=/secure/operator/phase.json --json
-    java -jar orchestrator-0.1.0-alpha.jar assess --pid="$pid" --shield=java-base64 --digest="$approved_payload" --profile="$opening" --closing-profile="$closing" --fixture-pipes --json
+    java -jar orchestrator-0.2.0-alpha.jar verify-host --profile=/secure/operator/phase.json --json
+    java -jar orchestrator-0.2.0-alpha.jar assess --pid="$pid" --shield=java-base64 --digest="$approved_payload" --profile="$opening" --closing-profile="$closing" --fixture-pipes --json
 
 The second command requires the supervisor's dedicated fixture channels and FD3;
 it is not a probe of an arbitrary JVM. Native load kept expect-chain and

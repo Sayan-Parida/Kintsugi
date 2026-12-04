@@ -1,0 +1,90 @@
+{
+  "version": "0.2.0-alpha",
+  "date": "2026-12-05",
+  "status": "PREPARED_NOT_PUBLISHED",
+  "publicArtifacts": [
+    {
+      "file": "RELEASE-NOTES.md",
+      "bytes": 3043,
+      "sha256": "8a12f5cbd24c9f0091bca631583c9872ab3e6abfa7ea648a3aa5614a57856d55"
+    },
+    {
+      "file": "SHA256SUMS",
+      "bytes": 274,
+      "sha256": "1b180444ff8e48d63adb9ba05ad1418434952ae8e0761ccaa7d9e953be48ced8"
+    },
+    {
+      "file": "kintsugi-0.2.0-alpha-linux.tar.gz",
+      "bytes": 10580557,
+      "sha256": "8d95561b115fe4404d6277221ffac1ac2a27efaeb71ff327b1134472646a04c6"
+    },
+    {
+      "file": "kintsugi-0.2.0-alpha.jar",
+      "bytes": 11753696,
+      "sha256": "96438857fe93787a76afd898f9060f42e3db1e5dc4f34ad269b33be3cc4aeda4"
+    }
+  ],
+  "bundleFiles": [
+    "CHANGELOG.md",
+    "LICENSE",
+    "NOTICE",
+    "QUICKSTART.md",
+    "RELEASE-NOTES.md",
+    "THIRD-PARTY-NOTICES.md",
+    "examples/operator-profile.example.json",
+    "install.sh",
+    "kintsugi",
+    "kintsugi.jar",
+    "licenses/Apache-2.0.txt",
+    "uninstall.sh"
+  ],
+  "runtimeDependencyJarsReviewed": 26,
+  "wrapper": {
+    "version": "3.10.2",
+    "sha256": "7d69999d218e025cf1c14691ba748a09706e47999bd505009403cef9d757c2df",
+    "sha512": "a24007fbf26eb885de8ba07c54fa05bb12e97082d16bfcd37283708b9db60232768435a0165ef0ed7c1309af843c11bf797f9959b9ca0a7343b055a165d8761c",
+    "bytes": 9389985,
+    "source": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.10.2/apache-maven-3.10.2-bin.zip",
+    "vendorChecksumSource": "https://downloads.apache.org/maven/maven-3/3.10.2/binaries/apache-maven-3.10.2-bin.zip.sha512",
+    "status": "VENDOR_SHA512_VERIFIED"
+  },
+  "wrapperTests": {
+    "freshPrivateCacheWithoutUnzip": "PASS_JDK_JAR",
+    "wrongPin": "REJECTED_BEFORE_EXTRACTION",
+    "tamperedZip": "REJECTED_BEFORE_EXTRACTION",
+    "network": "Archive transferred by test-only local copy; bytes independently checked against Apache SHA-512"
+  },
+  "verification": {
+    "maven": {
+      "tests": 129,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "distributionSmoke": "PASS",
+    "cleanEnvironmentAcceptance": "PASS",
+    "syntheticHarnessTests": 8,
+    "artifactContentAllowlist": "PASS",
+    "recursiveSecretPatterns": "NO_CANDIDATES",
+    "checksums": "PASS"
+  },
+  "qualification": {
+    "repeated": false,
+    "currentReleaseBinaryProtectedQualified": false,
+    "originalSqlEngine": "847f01c",
+    "base64AndSqlEngineSourceBase": "05846055917bf616120bd49c48ff4c5557a54289",
+    "sanitizedHistoricalRecordsUnchanged": true
+  },
+  "publication": {
+    "tagCreated": false,
+    "githubReleaseCreated": false,
+    "published": false
+  },
+  "limitations": [
+    "Historical protected results do not qualify current release binary",
+    "Windows native wrapper bootstrap not executed; existing SHA-256 code reviewed, POSIX JDK fallback tested in Linux",
+    "Checksum pin gates new downloads; existing Maven caches remain trusted local state",
+    "No bit-for-bit reproducible build claim",
+    "Secret-pattern review is not proof of absence"
+  ]
+}

@@ -1,5 +1,9 @@
 # CLI startup and monitoring performance
 
+Command examples below use current v0.2.0-alpha artifact names. Recorded
+measurements describe their original development builds and are not new
+benchmarks or a reproducibility claim for the release binary.
+
 Measured locally on 2026-12-01 in Ubuntu WSL2 on x86-64, 12 logical CPUs and approximately 7.4 GiB RAM, using Ubuntu OpenJDK 21.0.13.1+2-1-26.04.1-Ubuntu. No Shirudo VM, enrollment, key, source, or trust reference was changed. These are application performance checks, not protected qualification.
 
 ## Comparison method
@@ -56,14 +60,14 @@ Build and run using a fresh extraction destination; keep its lib directory besid
 ~~~sh
 export JAVA_HOME=/absolute/path/to/jdk-21
 sh ./mvnw -B --no-transfer-progress verify
-jar=orchestrator/target/orchestrator-0.1.0-alpha.jar
+jar=orchestrator/target/orchestrator-0.2.0-alpha.jar
 # Normal direct CLI; no Spring context initialization
 java -jar "$jar" watch --shield=java-sql-inj --interval-ms=2000 --json
 # Existing Spring orchestration entry remains available
 java -Dkintsugi.spring=true -jar "$jar" inventory --json
 # Optional flat runtime and low-memory profile; use a new destination
 java -Djarmode=tools -jar "$jar" extract --destination target/cli-image
-runtime=target/cli-image/orchestrator-0.1.0-alpha.jar
+runtime=target/cli-image/orchestrator-0.2.0-alpha.jar
 java -XX:+UseSerialGC -Xms8m -XX:TieredStopAtLevel=1 -jar "$runtime" watch --shield=java-sql-inj --interval-ms=2000 --json
 ~~~
 
