@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "date": "2026-12-04",
+  "status": "CORRECTED_START_AND_FRESH_NATIVE_SQL_VERIFICATION_PASSED",
+  "scope": "Same preserved guest startup and native host verification; no Java assessment",
+  "startup": {
+    "operatorApprovedSingleCorrectedStart": true,
+    "controlSocketMode": "0600",
+    "freshPrivateLogs": true,
+    "sendSigkill": false,
+    "foregroundWslAnchorActive": true,
+    "swtpmAndQemuExactIdentityChecks": "PASS",
+    "originalQemuArgumentsPreserved": true,
+    "automaticRetry": false,
+    "enrollmentChanged": false
+  },
+  "preservation": {
+    "cleanCheckpointFilesMatchedBeforeStart": 56,
+    "otherImmutableInputsMatched": 51,
+    "frozenBuildEntriesMatched": 11,
+    "existingAkPreserved": true,
+    "historicalPolicyBackupPreserved": true,
+    "sqlBootPolicy": "EXACT_PREVIOUSLY_APPROVED_BYTES",
+    "base64PolicyInstalled": false
+  },
+  "guestHealth": {
+    "nativeStatus": "ok",
+    "conditionsOk": 7,
+    "currentBootInitrdCompleted": true,
+    "sqlRestoredPayloadMatchesRetainedSignedArtifact": true,
+    "javaVersion": "25.0.5.1",
+    "effectiveUseAvx": 2,
+    "dynamicAgentLoading": false
+  },
+  "freshNativeSqlVerification": {
+    "verdict": "ok",
+    "exitCode": 0,
+    "okChecks": 32,
+    "informationalNotes": 1,
+    "note": "Operation completion depends on trusted runtime guards",
+    "requireInitrd": true,
+    "freshNonce": true,
+    "existingPinnedAkVerified": true,
+    "signedTpmEpoch": [
+      3,
+      0
+    ],
+    "clockSafe": true,
+    "authenticatedBootSequence": 3,
+    "expectationsDerivedFromGuest": false
+  },
+  "maven": {
+    "freshThisAttempt": true,
+    "javaFeature": 21,
+    "command": "sh ./mvnw -o -B --no-transfer-progress verify",
+    "tests": 97,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "pending": {
+    "restrictedVerifierActivation": "INTERACTIVE_SUDO_REQUIRED",
+    "freshObserverBootMapping": "NOT_CREATED",
+    "javaSqlAssessment": "NOT_RUN",
+    "base64SupervisorReview": "PENDING",
+    "base64Deployed": false,
+    "baselineCoverage": "NOT_ASSESSED",
+    "guardedCoverage": "NOT_ASSESSED",
+    "openingAssessmentAttestation": "NOT_COLLECTED",
+    "closingAssessmentAttestation": "NOT_COLLECTED",
+    "protectedNegativeEvidenceCases": "NOT_RUN"
+  },
+  "limitations": [
+    "Native host verification is not a Java assessment or an opening/closing pair",
+    "Host-controlled software TPM and explicitly trusted observer; no hardware-rooted or production assurance"
+  ],
+  "publication": "Allowlisted results only; no private keys, enrollment, trust measurements, identities, profiles or raw evidence"
+}

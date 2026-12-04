@@ -67,11 +67,11 @@ checked. One controlled boot ended in a verified orderly shutdown and a preserve
 clean checkpoint.
 
 **Recovery is not protected Base64 qualification.** The native verifier confirmed
-signature, nonce, PCR/config and initrd-binding checks, but its overall verdict
-remains **fail**: the unchanged historical policy expects SQL loaded after boot,
+signature, nonce, PCR/config and initrd-binding checks, but in that recovery run its overall verdict
+was **fail**: the unchanged historical policy expected SQL loaded after boot,
 whereas recovery restores SQL in the init boot set. No reference was refreshed
-or route activated. No Base64 shield was signed/deployed or two-JVM assessment
-performed. [Recovery results and remaining gates](docs/SHIRUDO-RECOVERY.md) ·
+or route activated in that run. No Base64 shield was signed/deployed or two-JVM
+assessment performed during that recovery. [Recovery results and remaining gates](docs/SHIRUDO-RECOVERY.md) ·
 [Sanitized recovery summary](docs/validation/shirudo-recovery-20261202.json).
 
 A 2026-12-04 operator preflight confirmed the signed Base64 artifact and its
@@ -87,6 +87,17 @@ reviewed 0600. No retry or permission relaxation occurred; the verifier stayed
 inactive. No fresh SQL/Base64 assessment or opening/closing attestation exists
 for this attempt. Protected Base64 qualification remains pending.
 [Sanitized stopped-attempt results](docs/validation/shirudo-gate-c-stop-20261204.json).
+
+After explicit approval, one corrected startup succeeded with control socket
+0600, exact process identities and a foreground WSL anchor. Fresh native SQL
+host verification passed under the accepted policy: 32 checks passed, with one
+informational note about trusted runtime guards; the existing AK, signed epoch
+3/0 and BOOT sequence 3 verified. Guest JDK 25 ran with AVX=2 and dynamic loading
+disabled. Fresh full Maven verification passed **97 tests** with no failures.
+Restricted verifier activation awaits sudo authentication. This is **not a Java
+assessment or Base64 qualification**; those results and assessment opening/closing
+attestations remain pending.
+[Sanitized corrected-start results](docs/validation/shirudo-corrected-start-20261204.json).
 
 ## Architecture
 

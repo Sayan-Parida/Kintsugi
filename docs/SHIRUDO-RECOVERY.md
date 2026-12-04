@@ -193,3 +193,63 @@ then the remaining original Gate C checks and Base64 supervisor gate. Software
 TPM/trusted-observer and production-readiness limitations are unchanged.
 
 [Sanitized stopped-attempt summary](validation/shirudo-gate-c-stop-20261204.json).
+
+## Approved corrected startup and fresh native SQL verification (2026-12-04)
+
+A later read-only review found both transient units stopped and the prior swtpm
+control socket absent. The journal recorded systemd stopping that swtpm; the
+initiator was not established. All 56 checkpoint files still matched the retained
+disk/TPM/enrollment state. No additional shutdown/reset command was issued.
+
+The operator approved one corrected same-state startup. Installed swtpm 0.10.1
+documented explicit Unix control mode support. Sixteen offline procedure tests
+and installed systemd static unit verification passed before execution. The
+corrected start used explicit control mode=0600, fresh private logs,
+SendSIGKILL=no and a direct foreground WSL anchor retained on success or failure.
+The original QEMU NUL arguments, including the trailing kernel-command-line
+space, were preserved. Both swtpm and QEMU passed exact stable identity, cwd,
+unlimited memlock and lifecycle checks. The new control socket actually passed
+the 0600 admission check before QEMU launched. There was no automatic retry,
+permission relaxation, kernel/shield rebuild or enrollment/key change.
+
+The current-boot journal records successful initrd completion. A first
+observation query incorrectly required the initrd-only service to remain loaded
+in the root system manager after switch-root; that query was corrected using
+the current-boot journal and authenticated native binding checks. No runtime
+change or failed cryptographic verdict was used to correct the observation.
+Native status is ok, all seven conditions are OK, and the one restored SQL
+payload matches the independently retained signed artifact.
+
+A NEW nonce-bound quote was verified in the operator domain by the existing
+root-owned native Shirudo verifier using the exact previously accepted
+SQL-at-boot policy and require-initrd. The actual result was **exit 0 / verdict
+ok**, with **32 ok checks and one informational note**: operation completion
+depends on trusted runtime guards. The existing pinned AK verified; signed TPM
+epoch is **3/0**, clock safe, and authenticated BOOT sequence is **3** with the
+same approved configuration root. No expected PCR/config/chain reference was
+taken from guest output or refreshed. The explicit guest JDK 25 execution
+confirmed effective UseAVX=2 and EnableDynamicAgentLoading=false.
+
+Full Java 21 Maven Wrapper offline verification was run freshly after startup:
+
+    sh ./mvnw -o -B --no-transfer-progress verify
+
+It passed **97 tests**, with zero failures, errors or skips. This is a fresh
+host test result, separate from the native quote and any protected JVM assessment.
+
+The guest and foreground anchor remain running. The restricted verifier is still
+inactive because its authorized activation requires interactive sudo. A private
+operator command is prepared to repeat root/process checks, collect NEW evidence
+with a NEW nonce, require a new approved-policy native verdict, establish the
+observer boot mapping, and activate only the existing loopback-restricted route.
+It does not reuse the saved verdict as current attestation or install a policy.
+
+No Java SQL behavioural assessment, Base64 supervisor approval/load,
+baseline/guarded coverage outcome, assessment opening/closing attestation pair
+or protected negative case has run in this corrected-start attempt. Those remain
+gated by route activation and the existing supervisor review. Native host
+verification alone does not establish Kintsugi behavioural qualification.
+Private operator logs, identity records, policy values and raw quotes stay outside
+the repository. No application/runtime code or release was changed.
+
+[Sanitized corrected-start results](validation/shirudo-corrected-start-20261204.json).
