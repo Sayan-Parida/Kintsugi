@@ -47,7 +47,7 @@ public final class SqlShieldFixture {
             PrintWriter output = new PrintWriter(System.out, true, StandardCharsets.UTF_8);
             Set<UUID> used = new HashSet<>();
             output.println("event=ready\t" + identity);
-            for (String line; (line = input.readLine()) != null;) {
+            for (String line; (line = FixtureInput.line(input)) != null;) {
                 if (line.equals("QUIT")) {
                     output.println("event=stopped\t" + identity);
                     return;

@@ -9,6 +9,21 @@ case "$#" in
 esac
 case "$prefix" in /*) ;; *) fail "Prefix must be absolute." ;; esac
 [ "$prefix" != / ] || fail "Invalid installation prefix."
+# Refuse a linked prefix or parent before any deletion.
+remaining=$prefix
+walk=
+while [ -n "$remaining" ]; do
+    component=${remaining%%/*}
+    if [ "$remaining" = "$component" ]; then remaining=; else remaining=${remaining#*/}; fi
+    [ -n "$component" ] || continue
+    case "$component" in .|..) fail "Prefix cannot contain dot path components." ;; esac
+    walk=$walk/$component
+    [ ! -L "$walk" ] || fail "Linked installation directories are refused; no files removed."
+done
+[ -n "$walk" ] || fail "The filesystem root cannot be an installation prefix."
+for directory in "$prefix/bin" "$prefix/lib" "$prefix/lib/kintsugi" "$prefix/lib/kintsugi/licenses" "$prefix/lib/kintsugi/examples"; do
+    [ ! -L "$directory" ] || fail "Linked installation directories are refused; no files removed."
+done
 app=$prefix/lib/kintsugi
 [ ! -L "$app" ] && [ -f "$app/INSTALLATION" ] || fail "No recognized installation at this prefix."
 [ "$(cat "$app/INSTALLATION")" = kintsugi-0.1.0-alpha ] || fail "Unknown installation marker."

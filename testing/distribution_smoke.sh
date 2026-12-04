@@ -171,6 +171,39 @@ printf 'preserve\n' > "$prefix/lib/kintsugi/extra"
 expect_failure sh "$prefix/lib/kintsugi/uninstall.sh" --prefix "$prefix"
 [ "$(cat "$prefix/lib/kintsugi/extra")" = preserve ]
 echo "PASS: additional application files preserved and reported"
+# Linked content directories must be refused before *any* installation file is removed.
+for subdir in licenses examples; do
+    safe="$work/linked-$subdir"
+    sh "$bundle/install.sh" --prefix "$safe" > "$work/install-linked"
+    outside="$work/external-$subdir"
+    mkdir "$outside"
+    case "$subdir" in
+        licenses) name=Apache-2.0.txt ;;
+        examples) name=operator-profile.example.json ;;
+    esac
+    printf 'unrelated external file\n' > "$outside/$name"
+    mv "$safe/lib/kintsugi/$subdir" "$safe/lib/kintsugi/$subdir-original"
+    ln -s "$outside" "$safe/lib/kintsugi/$subdir"
+    expect_failure sh "$safe/lib/kintsugi/uninstall.sh" --prefix "$safe"
+    grep -q 'no files removed' "$work/refusal"
+    [ "$(cat "$outside/$name")" = 'unrelated external file' ]
+    [ -f "$safe/bin/kintsugi" ] && [ -f "$safe/lib/kintsugi/kintsugi.jar" ]
+    rm "$safe/lib/kintsugi/$subdir"
+    mv "$safe/lib/kintsugi/$subdir-original" "$safe/lib/kintsugi/$subdir"
+    sh "$safe/lib/kintsugi/uninstall.sh" --prefix "$safe"
+done
+# Also refuse a prefix parent replaced by a link.
+mkdir "$work/real-parent"
+ln -s "$work/real-parent" "$work/linked-parent"
+expect_failure sh "$bundle/install.sh" --prefix "$work/linked-parent/child"
+[ ! -e "$work/real-parent/child" ]
+sh "$bundle/install.sh" --prefix "$work/real-parent/child" > "$work/install-parent"
+expect_failure sh "$work/real-parent/child/lib/kintsugi/uninstall.sh" --prefix "$work/linked-parent/child"
+[ -f "$work/real-parent/child/bin/kintsugi" ]
+sh "$work/real-parent/child/lib/kintsugi/uninstall.sh" --prefix "$work/real-parent/child"
+expect_failure sh "$bundle/install.sh" --prefix ////
+expect_failure sh "$bundle/install.sh" --prefix "$work/dot/../child"
+echo "PASS: linked content/prefix parents and ambiguous root/dot paths refused without deleting external files"
 mkdir "$work/unsafe"
 chmod 777 "$work/unsafe"
 expect_failure sh "$bundle/install.sh" --prefix "$work/unsafe"

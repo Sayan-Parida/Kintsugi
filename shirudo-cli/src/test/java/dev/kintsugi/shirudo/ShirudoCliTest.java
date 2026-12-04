@@ -64,7 +64,7 @@ class ShirudoCliTest {
         assertThrows(IllegalArgumentException.class, () -> cli.attest("aa; touch file"));
         assertThrows(IllegalArgumentException.class, () -> new VerificationPolicy("bad", "a".repeat(64),
                 "a".repeat(64), "a".repeat(64), "a".repeat(64), 12, Map.of()));
-        assertEquals(ShirudoCli.State.UNKNOWN, cli.verify(directory.resolve("missing"), "aabb", policy()).state());
+        assertEquals(ShirudoCli.State.UNKNOWN, cli.verify(directory.resolve("missing"), "ab".repeat(16), policy()).state());
     }
 
     @Test
@@ -98,6 +98,18 @@ class ShirudoCliTest {
                 CliProcess.run(List.of(directory.resolve("missing").toString()), Duration.ofSeconds(1)).failure());
     }
 
+    @Test
+    void rejectsShortOddAndOversizedChallengesBeforeCollectionOrVerification() {
+        var cli = new ShirudoCli(directory.resolve("not-executed"), Duration.ofSeconds(1));
+        for (String nonce : List.of("", "ab", "ab".repeat(15), "a".repeat(33), "ab".repeat(65))) {
+            assertThrows(IllegalArgumentException.class, () -> cli.attest(nonce));
+            assertThrows(IllegalArgumentException.class, () -> cli.collect(nonce));
+            assertThrows(IllegalArgumentException.class, () -> cli.verify(directory.resolve("missing"), nonce, policy()));
+        }
+        assertEquals(ShirudoCli.State.UNKNOWN,
+                cli.verify(directory.resolve("missing"), "ab".repeat(64), policy()).state());
+    }
+
     private VerificationPolicy policy() {
         return new VerificationPolicy("a".repeat(68), "b".repeat(64), "c".repeat(64),
                 "d".repeat(64), "e".repeat(64), 12, Map.of(0, "f".repeat(64)));
@@ -107,10 +119,10 @@ class ShirudoCliTest {
     void buildsOnlyPinnedVerificationArgumentsAndReportsUnavailableRuntime() throws Exception {
         Path evidence = Files.writeString(directory.resolve("evidence with spaces.json"), "SYNTHETIC");
         var cli = new ShirudoCli(directory.resolve("missing-executable"), Duration.ofSeconds(1));
-        var result = cli.verify(evidence, "aabb", policy());
+        var result = cli.verify(evidence, "ab".repeat(16), policy());
         assertEquals(ShirudoCli.State.UNKNOWN, result.state());
         assertEquals(List.of(directory.resolve("missing-executable").toString(), "attest", "verify",
-                "--evidence=" + evidence, "--nonce=aabb", "--ak-name=" + "a".repeat(68),
+                "--evidence=" + evidence, "--nonce=" + "ab".repeat(16), "--ak-name=" + "a".repeat(68),
                 "--expect-chain=" + "b".repeat(64), "--expect-bind-pcr=9=" + "c".repeat(64),
                 "--expect-bind-pcr=11=" + "d".repeat(64), "--expect-config-root=" + "e".repeat(64),
                 "--expect-config-pcr=12", "--json", "--expect-pcr=0=" + "f".repeat(64)), result.command());

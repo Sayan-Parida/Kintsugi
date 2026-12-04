@@ -98,7 +98,7 @@ assessment performed during that recovery. [Recovery results and remaining gates
 
 A 2026-12-04 operator preflight confirmed the signed Base64 artifact and its
 independent predicted history; full host Maven verification passed 97 tests.
-The artifact remains undeployed and protected qualification is still gated by
+At that preflight the artifact was undeployed and protected qualification remained gated by
 authenticated operator preflight and fresh protected verification.
 [Sanitized preflight results](docs/validation/shirudo-policy-preflight-20261204.json).
 
@@ -186,7 +186,7 @@ sh install.sh --prefix /absolute/user-owned/prefix
 /absolute/user-owned/prefix/bin/kintsugi --help
 ```
 
-The installer refuses existing installations, symlink installation directories
+The installer refuses existing installations, dot components or symlinks in prefix paths
 and directories writable by other users. Java and Shirudo are installed separately.
 The installer does not deploy the shield, configure a verifier or create profiles.
 
@@ -231,6 +231,10 @@ an approved shield/boot mapping. The operator owns nonce uniqueness. Opening and
 closing evidence must satisfy the same approved policy and TPM epoch; missing,
 expired, contradictory or unverifiable evidence cannot yield positive coverage.
 Keep profiles immutable during verification and privately retain raw evidence.
+
+Profiles and evidence imports must be regular, non-symlink files in protected,
+immutable operator-owned directories. Named pipes and devices are rejected;
+ordinary filesystem operations still do not have a hard real-time deadline.
 
 Invalid configuration returns `error`, `field` and fixed `guidance` fields (or their
 text equivalents). Diagnostics identify corrections without echoing supplied
@@ -306,8 +310,9 @@ Short-lived JVMs between polls can be missed; reuse is detected only while the
 previous PID remains tracked. Zombies may remain visible until reaped. Permissions
 and namespaces limit discovery, and this is not a fleet-wide or hostile-guest
 monitor. Polling does not make the earlier protected qualification continuous.
-The v0.2 development suite passes **97 tests**; the earlier qualification and
-v0.1 acceptance counts above remain historical.
+The current v0.2 development suite passes **129 tests** after the pre-release
+security audit; earlier qualification and acceptance counts above remain historical.
+See the [security audit and remaining limits](docs/SECURITY-AUDIT-20261205.md).
 
 Earlier, pre-optimization WSL2 measurements on 2026-12-01 (12 CPU threads, approximately 7.4 GiB RAM)
 used two 30-second samples after the first poll. CPU is process CPU time divided

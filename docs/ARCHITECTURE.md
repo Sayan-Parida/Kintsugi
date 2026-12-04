@@ -1,6 +1,14 @@
 # Kintsugi architecture
 
-**Proposed MVP.** One Linux target, a declared set of long-lived HotSpot processes and one upstream Java shield, `java-sql-inj`. An unprivileged direct Java CLI runs assessments and passive monitoring. Spring Boot orchestration remains available explicitly, without initializing a context for ordinary CLI use. A Linux operator outside the target verifies Shirudo evidence and assembles the final report. The target administrator handles upstream lifecycle operations, and service owners control JVM starts. The same Java distribution can run in observation and reporting roles. No resident network service is required. See [upstream contracts](UPSTREAM-ANALYSIS.md), [technical decisions](FEASIBILITY.md) and [trust boundaries](THREAT-MODEL.md).
+**Implementation and design notes.** The implemented CLI supports SQL and Base64
+shields, passive inventory/report/watch, local doctor and authorized cooperative
+assessments. The broader service-intent/expected-count model below remains a
+design proposal; the current CLI does not enforce service/cgroup/JDK allowlists
+or provide a jcmd adapter. Base64 targets require JDK 24+ in the reviewed safety
+lane; the packaged observer launcher requires Java 21. See JAVA-SHIELDS.md.
+
+The original MVP scope was one Linux target, long-lived HotSpot processes and
+one upstream Java shield, `java-sql-inj`. An unprivileged direct Java CLI runs assessments and passive monitoring. Spring Boot orchestration remains available explicitly, without initializing a context for ordinary CLI use. A Linux operator outside the target verifies Shirudo evidence and assembles the final report. The target administrator handles upstream lifecycle operations, and service owners control JVM starts. The same Java distribution can run in observation and reporting roles. No resident network service is required. See [upstream contracts](UPSTREAM-ANALYSIS.md), [technical decisions](FEASIBILITY.md) and [trust boundaries](THREAT-MODEL.md).
 
 ## Deployment and data flow
 
@@ -24,13 +32,13 @@ The transfer arrows can be an operator-driven file exchange over existing admini
 
 ## Build and module boundaries
 
-Choose **Java 21 LTS**, with one pinned, maintained x86-64 HotSpot distribution/build for both the observer and target fixtures. It supports JEP 451 policy testing, the upstream SQL shield's Java 11 bytecode and a current Boot line. Choose a pinned Spring Boot 4.2.x release compatible with Java 21, Maven Wrapper 3.9.x and Maven Toolchains. Choose concrete supported patch versions and record checksums at milestone 0. Java 25 LTS is a later compatibility lane and a candidate for the upstream release-24 Base64 example. A Java 17 target or an alternate JVM requires its own qualification; the observer runtime does not determine target compatibility. Maven fits the existing SQL example and supports independent test forks. Keep Shirudo's own Make/C, signing and VM builds intact. [Spring Boot requirements](https://docs.spring.io/spring-boot/system-requirements.html) · [JDK support roadmap](https://www.oracle.com/java/technologies/java-se-support-roadmap.html) · [Failsafe toolchains](https://maven.apache.org/surefire/maven-failsafe-plugin/examples/toolchains.html) · [SQL build pin](https://github.com/shirudo-dev/shirudo/blob/39923c519f601c687a6c95aff40a3733172d5673/upatches/java-sql-inj/pom.xml)
+Choose **Java 21 LTS**, with one pinned, maintained x86-64 HotSpot distribution/build for both the observer and target fixtures. It supports JEP 451 policy testing, the upstream SQL shield's Java 11 bytecode and a current Boot line. Choose a pinned Spring Boot 4.2.x release compatible with Java 21, Maven Wrapper (now pinned to 3.10.2 after the security audit) and Maven Toolchains. Choose concrete supported patch versions and record checksums at milestone 0. Java 25 LTS is a later compatibility lane and a candidate for the upstream release-24 Base64 example. A Java 17 target or an alternate JVM requires its own qualification; the observer runtime does not determine target compatibility. Maven fits the existing SQL example and supports independent test forks. Keep Shirudo's own Make/C, signing and VM builds intact. [Spring Boot requirements](https://docs.spring.io/spring-boot/system-requirements.html) · [JDK support roadmap](https://www.oracle.com/java/technologies/java-se-support-roadmap.html) · [Failsafe toolchains](https://maven.apache.org/surefire/maven-failsafe-plugin/examples/toolchains.html) · [SQL build pin](https://github.com/shirudo-dev/shirudo/blob/39923c519f601c687a6c95aff40a3733172d5673/upatches/java-sql-inj/pom.xml)
 
 | Proposed module | Responsibilities and allowed dependencies |
 |---|---|
 | `assurance-core` | Pure Java records for intent, process lifetime, evidence provenance, observation intervals, verdicts and reasons. Deterministic reducer with explicit missing/conflict branches. No Spring, shell, Attach API or transformer dependency. |
 | `shirudo-cli` | Operator-side adapter for the real prediction and verification executables, plus versioned readers for existing target outputs. Maps documented schema, verdict, exit code and explicit verification profile to typed observations. Holds no signing keys. Preserves original evidence and the exact arguments used. Depends on core. |
-| `linux-jvm` | Read-only process discovery and bounded metadata collection. Optional, explicitly enabled same-user `jcmd` adapter for startup clues; passive discovery works with attach disabled. Depends on core. |
+| `linux-jvm` | Read-only process discovery and bounded metadata collection. A same-user `jcmd` adapter is a design proposal and is not implemented; passive discovery works with attach disabled. Depends on core. |
 | `orchestrator` | Direct Java command-line lifecycle, optional Spring Boot orchestration, configuration, bounded monitoring, deadlines, file import/export and error reporting. Wires the adapters and core in the requested role. No web server or embedded agent. |
 | `assurance-fixtures` | Test scope only. Long-lived cooperative H2 application and local supervisor; an operator-supplied, signed upstream shield is an external test input. Exercises JDBC from the same loader and process under observation. No fixture endpoint in arbitrary JVMs. |
 

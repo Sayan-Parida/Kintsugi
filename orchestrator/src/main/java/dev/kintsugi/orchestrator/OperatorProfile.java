@@ -16,8 +16,9 @@ record OperatorProfile(String verifier, String evidence, String nonce, Verificat
     record Epoch(long reset, long restart, long firmware, long clock) {}
 
     static OperatorProfile load(Path path, ObjectMapper json) throws IOException {
+        requireRegular(path);
         byte[] bytes;
-        try (var in = Files.newInputStream(path)) { bytes = in.readNBytes(65537); }
+        try (var in = Files.newInputStream(path, LinkOption.NOFOLLOW_LINKS)) { bytes = in.readNBytes(65537); }
         if (bytes.length > 65536) throw new IllegalArgumentException();
         var tree = json.readTree(bytes);
         if (tree == null || !tree.path("policy").path("configPcr").isInt())
@@ -82,8 +83,16 @@ record OperatorProfile(String verifier, String evidence, String nonce, Verificat
         return new Receipt(result, host, policy.expectedChain(), epoch);
     }
 
+    private static void requireRegular(Path path) throws IOException {
+        var attributes = Files.readAttributes(path, java.nio.file.attribute.BasicFileAttributes.class,
+                LinkOption.NOFOLLOW_LINKS);
+        if (!attributes.isRegularFile()) throw new IOException("Regular operator input required");
+    }
+
     private byte[] evidenceBytes() throws IOException {
-        try (var in = Files.newInputStream(Path.of(evidence))) {
+        Path path = Path.of(evidence);
+        requireRegular(path);
+        try (var in = Files.newInputStream(path, LinkOption.NOFOLLOW_LINKS)) {
             byte[] bytes = in.readNBytes(8 * 1024 * 1024 + 1);
             if (bytes.length > 8 * 1024 * 1024) throw new IOException();
             return bytes;

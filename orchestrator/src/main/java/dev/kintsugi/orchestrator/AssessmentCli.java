@@ -113,7 +113,7 @@ final class AssessmentCli {
                 } catch (AccessDeniedException | SecurityException denied) {
                     throw configuration("profile", "Check permission to read the operator profile. Keep its contents private.");
                 } catch (IOException | RuntimeException invalid) {
-                    throw configuration("profile", "Supply a readable, valid operator JSON profile with complete policy, nonce and window fields. Start with docs/QUICKSTART.md; use the profile schema in examples/operator-profile.example.json and LINUX-VALIDATION.md.");
+                    throw configuration("profile", "Supply a readable regular, non-symlink operator JSON profile with complete policy, nonce and window fields. Start with docs/QUICKSTART.md; use the profile schema in examples/operator-profile.example.json and LINUX-VALIDATION.md.");
                 }
             }
             if (command.equals("doctor")) {

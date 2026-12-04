@@ -12,7 +12,8 @@ operator's approved deployment profile. This initial policy supports a config PC
 Config NvPCR deployments require a later policy extension.
 
 The caller owns enrollment, nonce generation, freshness/expiry and evidence-file
-integrity. Use unique verifier-issued nonces and protected immutable local files
+integrity. Use unique, cryptographically random verifier-issued nonces of 16–64 bytes
+(at least 128 bits), and protected immutable local files
 throughout verification. Collection and verification require Linux and the native
 Shirudo executable with its memory-lock and permission prerequisites.
 
@@ -24,5 +25,8 @@ UNKNOWN. Each result retains command arguments, timestamp, stdout and stderr.
 Store these records privately. They establish no JVM-level behavior.
 
 Unit fixtures are synthetic parser/process tests. They provide no real TPM
-attestation. Protected-guest collection and separate operator verification,
-including a real signature failure, remain pending.
+attestation. Historical protected SQL/Base64 qualification, including native
+signature failure, is recorded separately in docs/BASE64-QUALIFICATION.md;
+these tests do not replay it. The adapter is stateless: nonce uniqueness across
+requests remains an operator responsibility, and a matching nonce alone does
+not establish a current observation window.

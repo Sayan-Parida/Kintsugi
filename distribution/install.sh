@@ -17,6 +17,18 @@ case "$#" in
 esac
 case "$prefix" in /*) ;; *) fail "Prefix must be absolute." ;; esac
 [ "$prefix" != / ] || fail "The filesystem root cannot be an installation prefix."
+# Check each lexical prefix component before creating directories.
+remaining=$prefix
+walk=
+while [ -n "$remaining" ]; do
+    component=${remaining%%/*}
+    if [ "$remaining" = "$component" ]; then remaining=; else remaining=${remaining#*/}; fi
+    [ -n "$component" ] || continue
+    case "$component" in .|..) fail "Prefix cannot contain dot path components." ;; esac
+    walk=$walk/$component
+    [ ! -L "$walk" ] || fail "Installation prefix and its parents cannot be symlinks."
+done
+[ -n "$walk" ] || fail "The filesystem root cannot be an installation prefix."
 for tool in cp mkdir chmod mv mktemp rm rmdir ln stat id sha256sum dirname uname sed head cat; do
     command -v "$tool" >/dev/null || fail "Required utility is unavailable: $tool"
 done

@@ -25,6 +25,7 @@ to use the bundle. If Java is missing or another version is selected, install
 JDK 21 through your normal approved package source, then set
 JAVA_HOME=/absolute/path/to/jdk-21. Kintsugi never runs a package manager.
 The installer checks dependencies before creating installation directories.
+Prefix paths must have no dot components or symlinked parents.
 Use sh install.sh --prefix /absolute/user-owned/prefix for a custom location.
 Shell startup files are never edited; export PATH again in a new shell or
 add the printed path through your normal shell configuration process.
@@ -80,7 +81,9 @@ is under $HOME/.local/lib/kintsugi/examples/.
 The operator must supply fresh nonce-bound opening and closing profiles, a
 current approved boot/shield mapping and dedicated cooperative fixture pipes.
 Windows must be at most 60 seconds. Never edit an old nonce or timestamp to make
-stale evidence appear current. Keep raw records private; a profile contains
+stale evidence appear current. Keep input files regular, non-symlinked, immutable and in protected operator-owned
+directories. Named pipes/devices are rejected; same-user hostile writers are
+outside this boundary. Keep raw records private; a profile contains
 policy and evidence references, not private signing keys.
 
     kintsugi verify-host --profile=/private/operator/opening.json --json
@@ -114,6 +117,7 @@ assurance-fixtures/LINUX.md. These operator procedures are not bundled lab setup
 
 For a custom prefix, invoke its uninstaller with --prefix and the same absolute
 prefix used to install. Modified launcher or missing/changed integrity reference
-causes removal to stop. Restore from a trusted bundle/installation record;
+causes removal to stop. Linked content directories or prefix parents also stop
+removal before deletion. Restore from a trusted bundle/installation record;
 do not bypass the checks. User configuration, evidence and unrelated files
 are preserved. Additional application files are preserved and reported.

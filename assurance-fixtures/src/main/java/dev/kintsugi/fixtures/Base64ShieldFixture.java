@@ -28,7 +28,7 @@ public final class Base64ShieldFixture {
         try (var input = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8))) {
             var output = new PrintWriter(System.out, true, StandardCharsets.UTF_8);
             output.println("event=ready\t" + identity + metadata + "\tsafety=" + safety());
-            for (String line; (line = boundedLine(input)) != null;) {
+            for (String line; (line = FixtureInput.line(input)) != null;) {
                 if (line.equals("QUIT")) { output.println("event=stopped\t" + identity); return; }
                 String[] fields = line.split(" ", -1);
                 if (fields.length != 4 || !fields[0].equals("CHECK") || !fields[2].equals("java-base64")
@@ -103,21 +103,6 @@ public final class Base64ShieldFixture {
             return bean != null && safeConfiguration(System.getProperty("os.arch"), bean.getVMOption("UseAVX").getValue())
                     ? "avx_le_2" : "safety_blocked";
         } catch (RuntimeException invalid) { return "safety_blocked"; }
-    }
-
-    private static String boundedLine(Reader input) throws IOException {
-        var line = new StringBuilder();
-        for (int c; (c = input.read()) >= 0;) {
-            if (c == '\n') return line.toString();
-            if (c == '\r') {
-                if (input.read() == '\n') return line.toString();
-                throw new IOException("Invalid command framing");
-            }
-            if (line.length() >= 256) throw new IOException("Fixture command limit");
-            line.append((char) c);
-        }
-        if (!line.isEmpty()) throw new IOException("Unterminated fixture command");
-        return null;
     }
 
     private static String linuxValue(String file) {

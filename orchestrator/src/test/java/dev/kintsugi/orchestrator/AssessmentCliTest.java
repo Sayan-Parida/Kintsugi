@@ -121,7 +121,7 @@ class AssessmentCliTest {
         assertFalse(bytes.toString().contains(file.toString()));
         Files.writeString(file, "{private-enrollment-value");
         assertEquals(2, run(true, "verify-host", "--profile=" + file, "--json"));
-        assertTrue(bytes.toString().contains("valid operator JSON profile"));
+        assertTrue(bytes.toString().contains("regular, non-symlink operator JSON profile"));
         assertFalse(bytes.toString().contains("private-enrollment-value"));
         assertFalse(bytes.toString().contains(file.toString()));
     }

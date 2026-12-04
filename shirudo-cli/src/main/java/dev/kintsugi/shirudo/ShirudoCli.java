@@ -177,8 +177,8 @@ public final class ShirudoCli {
     }
 
     private static void validateNonce(String nonce) {
-        if (nonce == null || !nonce.matches("(?:[0-9a-fA-F]{2}){1,64}")) {
-            throw new IllegalArgumentException("Nonce must be 1 to 64 hexadecimal bytes");
+        if (nonce == null || !nonce.matches("(?:[0-9a-fA-F]{2}){16,64}")) {
+            throw new IllegalArgumentException("Nonce must be 16 to 64 hexadecimal bytes");
         }
     }
 }
