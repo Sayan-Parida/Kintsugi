@@ -266,3 +266,26 @@ precondition to rerun this driver.
 [Sanitized recovery details](docs/SHIRUDO-RECOVERY.md) explain the lifecycle and
 remaining Base64 qualification gates. Raw enrollment, policy, TPM measurements
 and evidence remain private.
+
+## Preserved SQL-at-boot regression and additional shield supervision
+
+On 2026-12-04 the recovered, already enrolled guest passed a genuine same-run SQL
+regression using fresh operator-domain opening/closing verification: A returned
+COVERAGE_GAP/1 and B BEHAVIOR_CORROBORATED/0; missing closing remained UNKNOWN/3.
+[Allowlisted results](docs/validation/sql-preloaded-regression-20261204.json).
+This is a preloaded-shield regression, distinct from the historical fresh-cohort
+procedure above. No sealed JAR was copied or replaced and the standalone driver's
+fresh-guest guard was not removed.
+
+Operator-owned supervisors can reuse assessment with an explicit shield keyword
+(SQL remains default). Only java-sql-inj and java-base64 are accepted; unsupported
+intents are rejected before collection or process observation. The
+conflicting-intent case requires UNKNOWN/3 and host_shield_conflict while both
+genuine attestations verify. Run the lab helper's offline regressions with:
+
+    python3 -B -m unittest discover -s testing -p 'test_*.py' -v
+
+These use labelled synthetic subprocess reports and do not qualify a protected
+deployment. Base64 additionally needs the reviewed JDK/AVX fixture, native signed
+load, independently approved phase policy and opening/closing collection workflow
+in docs/JAVA-SHIELDS.md. Protected Base64 execution remains pending.

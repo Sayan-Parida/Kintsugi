@@ -94,9 +94,15 @@ host verification passed under the accepted policy: 32 checks passed, with one
 informational note about trusted runtime guards; the existing AK, signed epoch
 3/0 and BOOT sequence 3 verified. Guest JDK 25 ran with AVX=2 and dynamic loading
 disabled. Fresh full Maven verification passed **97 tests** with no failures.
-Restricted verifier activation awaits sudo authentication. This is **not a Java
-assessment or Base64 qualification**; those results and assessment opening/closing
-attestations remain pending.
+The later root post-activation audit passed, and the actual Java engine verified
+the restricted route. A fresh same-run SQL regression then produced A
+**COVERAGE_GAP / exit 1** and B **BEHAVIOR_CORROBORATED / exit 0**, both with
+verified opening/closing attestations and stable identities. Missing closing
+evidence stayed **UNKNOWN / exit 3** after 10.139 seconds. This used the preserved
+SQL-at-boot state. **Protected Base64 qualification remains pending** the reviewed
+operator load/policy-transition run; no Base64 load or post-policy install has
+occurred.
+[Fresh SQL regression results](docs/validation/sql-preloaded-regression-20261204.json).
 [Sanitized corrected-start results](docs/validation/shirudo-corrected-start-20261204.json).
 
 ## Architecture

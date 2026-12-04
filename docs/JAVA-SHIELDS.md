@@ -198,3 +198,36 @@ references from guest output or refresh policy automatically.
 
 [Recovery details and limitations](SHIRUDO-RECOVERY.md) ·
 [Sanitized summary](validation/shirudo-recovery-20261202.json).
+
+## Gate C SQL regression and reviewed Base64 supervision (2026-12-04)
+
+The restricted route's read-only root audit and actual Java verify-host passed.
+In the preserved SQL-at-boot state, real same-run Java assessments distinguished
+the unguarded JVM (COVERAGE_GAP/1) from the SQL-agent JVM
+(BEHAVIOR_CORROBORATED/0). Both opening/closing pairs were VERIFIED with stable
+identities and empty reasons. Missing closing evidence remained UNKNOWN/3.
+[Sanitized SQL regression](validation/sql-preloaded-regression-20261204.json).
+
+The existing lab helper supports an explicit allowlisted shield argument without
+changing the standalone SQL driver's fresh-guest rule or the Java application:
+
+    assessment(args, baseline, "A", "consistent", workspace, "COVERAGE_GAP",
+               shield="java-base64")
+
+It also has a conflicting-intent negative case that requires actual UNKNOWN/3,
+host_shield_conflict and verified opening/closing evidence. Eight harness tests
+exercise selection, preserved SQL behaviour and fail-closed negatives; their
+synthetic subprocess reports are not attestation or protected lab evidence.
+
+The private reviewed Base64 supervisor/controller is prepared with 15 offline
+protocol/order checks. It retains all existing identity and freshness checks,
+requires JDK 25/effective AVX 2/dynamic loading disabled, starts A before the exact
+signed load, and waits for independently verified installation of the already
+accepted post-policy OUTSIDE assessment windows before starting B and collecting
+fresh evidence. It uses one intended agent per JVM and retains Java 21 for SQL
+regressions. No new Python application service, dependency or crypto mechanism.
+
+Protected Base64 outcomes are still NOT_RUN. The reviewed one-shot operator run
+and its privileged phase transition remain pending. A future reboot after a
+persistent Base64 load would restore a different boot set and needs separately
+reviewed independent expectations; do not refresh references from the target.

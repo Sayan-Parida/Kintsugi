@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "date": "2026-12-04",
+  "status": "GENUINE_SAME_RUN_PRELOADED_SQL_REGRESSION_PASS",
+  "scope": "Existing recovered guest; unchanged signed SQL shield restored at boot; actual Java engine",
+  "engineBuildBaseCommit": "ef71fffbda006ad1cb9202fb54ed3ea5f8679853",
+  "upstreamCommit": "39923c519f601c687a6c95aff40a3733172d5673",
+  "restrictedVerifier": {
+    "rootPostActivationAudit": "PASS",
+    "actualJavaVerifyHost": "VERIFIED",
+    "transportChanged": false,
+    "readinessFailureCause": "Immediate listener check preceded sshd ready log by 37.753 milliseconds",
+    "activationRetried": false
+  },
+  "run": {
+    "sameControlledRun": true,
+    "openingClosingDistinctNonces": 4,
+    "signedEpoch": [
+      3,
+      0
+    ],
+    "javaFeature": 21,
+    "actualResults": {
+      "A-consistent-result.json": {
+        "coverage": "COVERAGE_GAP",
+        "hostVerification": "VERIFIED",
+        "closingHostVerification": "VERIFIED",
+        "startup": "OPTION_ABSENT",
+        "behaviour": "BASELINE_OBSERVED",
+        "reasons": [],
+        "label": "A",
+        "case": "consistent",
+        "closingElapsedSeconds": 3.813,
+        "cliExit": 1,
+        "identityStable": true
+      },
+      "B-consistent-result.json": {
+        "coverage": "BEHAVIOR_CORROBORATED",
+        "hostVerification": "VERIFIED",
+        "closingHostVerification": "VERIFIED",
+        "startup": "EXPECTED_OPTION",
+        "behaviour": "GUARD_OBSERVED",
+        "reasons": [],
+        "label": "B",
+        "case": "consistent",
+        "closingElapsedSeconds": 3.966,
+        "cliExit": 0,
+        "identityStable": true
+      },
+      "window-missing-result.json": {
+        "coverage": "UNKNOWN",
+        "hostVerification": "VERIFIED",
+        "closingHostVerification": "UNKNOWN",
+        "startup": "OPTION_ABSENT",
+        "behaviour": "BASELINE_OBSERVED",
+        "reasons": [
+          "closing_host_attestation_missing",
+          "closing_profile_invalid_or_missing"
+        ],
+        "label": "window",
+        "case": "missing",
+        "closingElapsedSeconds": 10.139,
+        "cliExit": 3,
+        "identityStable": true
+      }
+    }
+  },
+  "base64": {
+    "protectedQualification": "NOT_RUN",
+    "signedArtifactDeployed": false,
+    "postLoadPolicyInstalled": false,
+    "supervisorReview": "IMPLEMENTATION_AND_OFFLINE_CHECKS_COMPLETE_OPERATOR_RUN_PENDING",
+    "operatorCommandRequiredFor": "Approved guarded load, independent native verification, exact accepted post-policy installation and genuine assessments"
+  },
+  "verification": {
+    "freshMavenTests": 97,
+    "mavenFailures": 0,
+    "mavenErrors": 0,
+    "mavenSkipped": 0,
+    "repositoryHarnessTests": 8,
+    "privateSupervisorOfflineTests": 15,
+    "syntheticUnitReportsAreLabEvidence": false
+  },
+  "limitations": [
+    "Preloaded-SQL regression does not repeat the historical fresh-cohort load experiment",
+    "Software TPM and explicitly trusted observer; no hardware-rooted, hostile-guest or production assurance",
+    "No protected Base64 outcome is claimed"
+  ],
+  "publication": "Allowlisted results only; raw quotes/profiles, policy measurements, boot/process identifiers, enrollment and keys remain private"
+}

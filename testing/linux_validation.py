@@ -39,14 +39,17 @@ def identity(pid):
     require(first == read(), "Process identity changed during observation")
     return first
 
-def assessment(args, fixture, label, case, workspace, expected):
+def assessment(args, fixture, label, case, workspace, expected, shield="java-sql-inj"):
+    # Operator-selected validation intent, never selected by fixture output.
+    require(shield in ("java-sql-inj", "java-base64"), "Unsupported shield qualification intent")
+    require(case in ("consistent", "missing", "conflicting-intent"), "Unsupported evidence case")
     before = identity(fixture.pid)
     directory = workspace / (label + "-" + case)
     directory.mkdir(mode=0o700)
     opening, closing = directory / "opening.json", directory / "closing.json"
     run_hook(args.provider, "opening", opening)
     command = [args.java, "-jar", args.cli, "assess", "--pid=" + str(fixture.pid),
-               "--shield=java-sql-inj", "--digest=" + args.digest, "--profile=" + str(opening),
+               "--shield=" + shield, "--digest=" + args.digest, "--profile=" + str(opening),
                "--closing-profile=" + str(closing), "--fixture-pipes", "--json"]
     # FD 3 is established before exec, preserving the existing CLI pipe contract.
     fd = fixture.stdin.fileno()
@@ -87,6 +90,15 @@ def assessment(args, fixture, label, case, workspace, expected):
                         "Missing evidence did not exercise the ten-second window")
                 require("closing_host_attestation_missing" in report.get("reasons", []),
                         "Missing closing evidence reason absent")
+            elif case == "conflicting-intent":
+                require(expected == "UNKNOWN" and process.returncode == 3,
+                        "Conflicting intent must remain UNKNOWN")
+                require(elapsed <= 20, "Closing collection/verification exceeded expected bound")
+                require(report.get("hostVerification") == "VERIFIED"
+                        and report.get("closingHostVerification") == "VERIFIED",
+                        "Conflict case requires genuine verified opening and closing evidence")
+                require("host_shield_conflict" in report.get("reasons", []),
+                        "Expected independently mapped shield conflict")
             else:
                 require(elapsed <= 20, "Closing collection/verification exceeded expected bound")
                 require(report.get("hostVerification") == "VERIFIED"

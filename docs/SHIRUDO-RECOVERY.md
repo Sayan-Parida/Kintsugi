@@ -253,3 +253,61 @@ Private operator logs, identity records, policy values and raw quotes stay outsi
 the repository. No application/runtime code or release was changed.
 
 [Sanitized corrected-start results](validation/shirudo-corrected-start-20261204.json).
+
+## Restricted route audit and genuine SQL regression (2026-12-04)
+
+The activation command did start the existing restricted verifier. Its final
+readiness check sampled an empty socket list **37.753 ms before** sshd logged its
+loopback listener ready. A separate read-only root post-activation audit passed
+for the SAME service instance: exact loopback listener ownership, current-only
+restricted key set, ownership, account isolation, resources and unchanged exact
+approved SQL policy. The old activation quote remained historical; it was not
+replayed as fresh assessment evidence. No activation/startup retry, service
+restart, trust refresh or permission relaxation was used.
+
+The current CLI and fixture JARs were transferred into a new private guest lab
+directory and compared against independent host SHA-256 values. Existing guest
+tools and key files were preserved. New operator profiles used the accepted
+policy and signed SQL identity, with the native-verified observer boot mapping.
+The actual Java verify-host engine returned VERIFIED through the unchanged
+restricted route using NEW nonce-bound evidence.
+
+Two controlled Java 21 SQL JVMs stayed alive during one same-policy run:
+
+| JVM | Actual coverage / exit | Startup / behaviour | Opening / closing |
+| --- | --- | --- | --- |
+| A | COVERAGE_GAP / 1 | OPTION_ABSENT / BASELINE_OBSERVED | VERIFIED / VERIFIED |
+| B | BEHAVIOR_CORROBORATED / 0 | EXPECTED_OPTION / GUARD_OBSERVED | VERIFIED / VERIFIED |
+
+Both had empty reasons and stable full process identities. Closing collection
+and verification took 3.813 s and 3.966 s respectively. A separate fresh process
+without closing evidence returned UNKNOWN/exit 3 after 10.139 s, with
+closing_host_attestation_missing and closing_profile_invalid_or_missing.
+All four positive opening/closing raw records were preserved and independently
+checked for distinct nonces, consistent approved mapping/policy/AK, quote and
+register signatures, and the same signed epoch 3/0.
+
+This is a genuine preloaded-SQL regression in the recovered guest. It does not
+claim another fresh-cohort deploy experiment: SQL was restored at boot, and only
+B used its startup agent. The sealed JAR was neither read/copied nor replaced.
+The original standalone fresh-guest driver admission remains unchanged.
+
+The shared laboratory assessment helper now accepts only an operator-selected
+SQL or Base64 shield, preserving SQL as default, and explicitly asserts UNKNOWN
+for a conflicting-intent negative case even with verified opening/closing quotes.
+Eight repository harness regressions passed. A private one-shot Base64 supervisor
+was prepared and reviewed with 15 offline protocol/safety tests. It keeps A alive
+before load, uses the exact signed artifact and approved chain/version guards,
+requires NEW independent native verification against the exact accepted post
+policy before atomic installation, then opens NEW assessment windows. It also
+checks missing/conflicting evidence, tampered-signature rejection and post-load
+SQL regressions; those protected Base64 steps have NOT executed.
+
+Fresh full Maven verification after the helper change passed 97 tests with no
+failures/errors/skips. Unit subprocess reports are labelled synthetic tests,
+not lab evidence. No Java application or cryptographic mechanism changed.
+The next operator command requires sudo for the already approved post-policy
+transition and executes the reviewed Base64 run. No new policy reference, key,
+enrollment or VM is proposed. The foreground WSL anchor must remain open.
+
+[Sanitized genuine SQL results](validation/sql-preloaded-regression-20261204.json).
